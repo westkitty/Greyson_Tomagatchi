@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151c29"><title>The Lantern Below</title>
+<style>
+:root{color-scheme:dark;--bg:#101522;--panel:#212b3a;--edge:#4b6270;--fg:#fff2d2;--soft:#c3d4d5;--mint:#a8e7c5;--gold:#ffd485}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#283748 0,#141a28 54%,#101522 100%);color:var(--fg);font:16px/1.45 system-ui,sans-serif;min-height:100vh}main{max-width:1070px;margin:auto;padding:clamp(9px,3vw,32px)}h1,h2,.kicker,button,.data{font-family:ui-monospace,monospace}h1{font-size:clamp(28px,5.2vw,55px);line-height:.96;margin:6px 0 .2em;letter-spacing:-.075em;text-shadow:3px 3px #726e6e}h2{font-size:18px;margin:0 0 6px}.kicker{letter-spacing:.14em;font-size:11px;color:#b2ecca;font-weight:bold}header{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:16px}header p{color:var(--soft);margin:0;font-size:14px}button,input{font-size:14px;min-height:44px}button{background:#324554;color:var(--fg);border:1px solid #69828a;border-bottom:3px solid #182836;border-radius:5px;padding:6px 9px;cursor:pointer;font-weight:700}button:hover:not(:disabled){filter:brightness(1.16)}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #ffdd92;outline-offset:2px}.bright{background:var(--gold);color:#272027;border-color:#bb8c5e}.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(255px,1fr);gap:13px;align-items:start}.card{background:var(--panel);border:2px solid var(--edge);border-radius:9px;box-shadow:0 4px #0b101a;padding:12px;min-width:0}.screen{padding:0;overflow:hidden}.screen svg{display:block;width:100%;height:auto;background:#202738}.strip{display:flex;justify-content:space-between;align-items:center;gap:7px;font:700 12px ui-monospace,monospace;padding:8px 11px;background:#1a2232;color:#e0ebd7}.strip b{color:#ffda8d}.stack{display:grid;gap:12px}.finer{font-size:13px;color:var(--soft);margin:5px 0}.action-grid,.map{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.action-grid button span{display:block;font:11px system-ui;color:#d7e5d9}.action-grid button{min-height:49px}.card p{margin-top:5px}.status{min-height:2.6em;margin-bottom:5px}.meters{display:grid;grid-template-columns:1fr 1fr;gap:6px}.meter label{display:block;font:700 12px ui-monospace,monospace;margin-bottom:3px;color:#e5ecd7}.track{background:#121c2a;height:8px;border:1px solid #607989}.track i{height:100%;display:block;background:#abe0a7}.meter:nth-child(2) i{background:#ffcb85}.focus{margin-top:7px;display:flex;gap:8px;flex-wrap:wrap;font:700 12px ui-monospace;color:#b7ebd0}.focus span{padding:4px 6px;background:#192737;border-radius:3px}.evolve-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.name-row{display:grid;grid-template-columns:1fr auto;gap:6px}input{width:100%;min-width:0;background:#172737;color:var(--fg);border:1px solid #789096;border-radius:4px;padding:7px 8px}.map button{font-size:11px;padding-inline:4px}.map button[aria-pressed=true]{outline:2px solid #b7efd8}.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:4;background:#080d17ca;padding:10px}.modal article{width:min(490px,100%);max-height:90vh;overflow:auto}.line{border-bottom:1px solid #425965;padding:5px 0}.line small{display:block;color:var(--soft)}.line b{color:var(--gold)}small{font-size:12px}.footer{margin-top:12px;color:var(--soft);font-size:12px}[hidden]{display:none!important}.partner{transform-box:fill-box;transform-origin:50% 90%;animation:bob 2.8s steps(5,end) infinite}.sway{animation:pulse 4s ease-in-out infinite;transform-origin:center}.wake{animation:rise 1s ease-out both}@keyframes bob{50%{transform:translateY(-5px)}}@keyframes pulse{50%{opacity:.54}}@keyframes rise{0%{opacity:.12;filter:brightness(2);transform:translateY(11px)}100%{opacity:1;transform:translateY(0)}}@media(max-width:740px){.layout{grid-template-columns:1fr}header{margin-bottom:10px}.card{padding:9px}.screen{padding:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main>
+<header><div><div class="kicker">BRACKENWIRE / FIELD LOG 01</div><h1>The Lantern Below</h1><p>Raise a small light in a world that forgot sunrise.</p></div><button id="journal">Field journal</button></header>
+<div class="layout"><div class="stack"><section class="card screen" aria-label="Companion habitat">
+<svg id="scene" viewBox="0 0 560 325" role="img" aria-labelledby="scene-title" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="strip"><b id="place">BRACKENWIRE · THE NEST</b><span id="day">HIGH TIDE</span></div></section>
+<section class="card" id="nest"><h2 id="form"></h2><p id="status" class="status" aria-live="polite"></p>
+<div id="birth"><label for="name" class="finer">Give your partner a name</label><div class="name-row"><input id="name" maxlength="22" placeholder="Wick"><button class="bright" id="hatch">Warm the egg</button></div></div>
+<div id="grown" hidden><div class="action-grid"><button id="feed">Feed<span>Restore fullness</span></button><button id="rest">Rest<span>Restore energy</span></button><button id="play">Play<span>Raise Spark</span></button><button id="garden">Garden<span>Raise Root</span></button><button id="explore">Roam<span>Raise Drift</span></button><button id="bond">Sit together<span>Deepen your bond</span></button></div><div class="evolve-row"><button class="bright" id="evolve" disabled>Evolve</button><button id="sound" aria-pressed="false">Sound off</button></div></div></section></div>
+<aside class="stack"><section class="card"><h2>Care notes</h2><div class="meters" id="meters"></div><div class="focus" id="focus"></div><p class="finer" id="forecast"></p></section>
+<section class="card"><h2>Paths under the tide</h2><div class="map" aria-label="Choose a destination"><button id="place-0">Root Archive</button><button id="place-1">Glass Choir</button><button id="place-2">Undertow</button></div><p id="world-note"></p><p id="route" class="finer"></p><button id="expedition" disabled>Travel with partner</button> <button id="finish" class="bright" hidden>Wake the lantern</button><p id="expedition-log" aria-live="polite" class="finer"></p></section></aside></div>
+<p class="footer" id="save-note"></p>
+<div class="modal" id="journal-modal" hidden><article class="card" role="dialog" aria-modal="true" aria-labelledby="journal-title"><h2 id="journal-title">Field journal</h2><div id="journal-list"></div><p class="finer" id="lineage-hint"></p><div class="evolve-row"><button id="close-journal">Close</button><button id="lineage" hidden>Begin another lineage</button><button id="confirm-lineage" class="bright" hidden>Shelter this partner and hatch another</button></div></article></div>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id), clamp=(x,min=0,max=100)=>Math.min(max,Math.max(min,x));
+const tags=['Root','Spark','Drift'];
+const forms={
+ Egg:['Unlit Egg','The sea set it down without a ripple.','#ffe3a6'],
+ Wick:['Wickling','A stubborn little heat inside a soft lantern husk.','#ffe3a6'],
+ R:['Rootbell','A seed keeper with leaves that listen for footsteps.','#9cf2aa'],
+ S:['Coilsprite','Stores static in its antlers; gets competitive with thunder.','#ffca73'],
+ D:['Kitefin','Reads the tide by the way its fins pull at the air.','#a1dcff'],
+ RR:['Grovewarden','Branches into a living gate. What it shelters remembers.','#bcf0a4'],
+ RS:['Thunderbloom','A charged blossom that sings to broken circuits.','#ffd479'],
+ RD:['Reedglass','Grows translucent reeds that can bend a current.','#84e4bc'],
+ SR:['Kilnheart','A little furnace that heats seeds without scorching them.','#ffb683'],
+ SS:['Stormdrum','A crown of resonators carries thunder in sequence.','#ffe59a'],
+ SD:['Glasswing','A filament-winged flyer that lights a route through mist.','#abbbff'],
+ DR:['Tidemantle','Carries a small garden in the current behind it.','#8cf8d9'],
+ DS:['Prism Ray','Surfs a pressure wave and spills it out in colors.','#d8b7ff'],
+ DD:['Farcurrent','A deepwater lantern with a tail like a second horizon.','#addbff']
+};
+const sig=['R','S','D'];
+const districts=[
+ ['Root Archive','A flood gate buried under the only orchard that grows downward.','Your partner must bring Root to coax the gate apart.','The gate opens a finger-width; roots carry a green light from branch to branch.','The archive seam remembers every garden you planted.'],
+ ['Glass Choir','Empty ribs of a power station, loud when the wind turns.','Your partner must bring Spark to restart the relay.','A chord moves through the ribs and a string of lamps answers from across the bay.','The old station sends a chord each time you return.'],
+ ['Undertow','An ocean on the other side of a tide mirror.','Your partner must bring Drift to ride the countercurrent.','The tide goes briefly uphill. A silver channel lights beneath your feet.','The silver channel stays open between tides.']
+];
+const saveKey='lantern-below-v1';
+function blank(found=['Egg'],archive=[]){return {v:1,n:'',stage:0,form:'Egg',family:-1,track:[0,0,0],life:[0,0,0],last:0,steps:0,food:76,energy:80,bond:0,seen:found,archive,lamps:[],awake:false,sound:false,loc:0};}
+let saved=true,s=blank();
+try{const raw=JSON.parse(localStorage.getItem(saveKey));if(raw?.v===1&&forms[raw.form]&&[0,1,2,3].includes(raw.stage)&&typeof raw.n==='string'&&[raw.track,raw.life].every(a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite))&&['steps','food','energy','bond','loc','family','last'].every(k=>Number.isFinite(raw[k]))&&Array.isArray(raw.seen)&&Array.isArray(raw.archive)&&Array.isArray(raw.lamps))s=raw;}catch{saved=false;}
+let note=s.stage?'Your partner looks up at the sound of your footsteps.':'Something inside irks the darkness. It might be you.';
+let travelNote='',animate=false;
+function save(){try{localStorage.setItem(saveKey,JSON.stringify(s));}catch{saved=false;}}
+function discover(f){if(!s.seen.includes(f))s.seen.push(f);}
+function dominant(){const best=Math.max(...s.track);return s.track[s.last]===best?s.last:s.track.findIndex(x=>x===best);}
+function learned(){return new Set(s.stage>=2?s.form.split('').map(v=>sig.indexOf(v)).filter(v=>v>=0):[]);}
+function maturity(){return s.stage===1?5:s.stage===2?6:0;}
+function ready(){return !!maturity()&&s.steps>=maturity()&&Math.max(...s.track)>=2&&s.food>=24&&s.energy>=20;}
+let audio;
+function chime(freq=360){if(!s.sound)return;try{audio??=new AudioContext();audio.resume().catch(()=>{});[1,1.48,2].forEach((r,i)=>{const t=audio.currentTime+i*.065,o=audio.createOscillator(),g=audio.createGain();o.type=i===2?'sine':'triangle';o.frequency.value=freq*r;g.gain.setValueAtTime(.04/(i+1),t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.26);});}catch{}}
+function hatch(){if(s.stage)return;s.n=$('name').value.trim().slice(0,22)||'Wick';s.stage=1;s.form='Wick';discover(s.form);note='The shell opens on '+s.n+'’s first breath. It trills once, as if checking for an echo.';animate=true;after();}
+function after(){save();render();}
+function care(kind){
+ if(!s.stage)return;
+ if(kind==='feed'){s.food=clamp(s.food+36);note=s.n+' catches a saltberry between its teeth. It saves the seed.';}
+ else if(kind==='rest'){s.energy=clamp(s.energy+43);note=s.n+' folds in on itself. The water under the nest gets very still.';}
+ else if(kind==='bond'){if(s.energy>=6){s.bond=clamp(s.bond+1,0,99);s.energy-=4;note=s.n+' leans its whole small weight against your wrist.';}else note='Your partner is too tired. Rest first.';}
+ else{
+  const t={garden:0,play:1,explore:2}[kind];if(s.food<16||s.energy<14){note='A pause, not a setback. Feed or rest before another outing.';render();return;}
+  s.track[t]++;s.life[t]++;s.last=t;s.steps++;s.food=clamp(s.food-10);s.energy=clamp(s.energy-12);s.bond=clamp(s.bond+1,0,99);
+  note=[
+   ['You press a seed into black mud; '+s.n+' holds the water still.','A thread of root curls around '+s.n+'’s foot. Neither pulls away.','Something green opens under the surface. '+s.n+' counts its leaves.'],
+   [s.n+' kicks a tin bell into the air and catches its ringing.','Three wire loops, one impossible bounce. '+s.n+' does it again.','You let '+s.n+' win. '+s.n+' lets you believe that.'],
+   ['You follow the tide line until '+s.n+' spots a stair beneath the water.','Two sets of tracks stop at the same cliff. '+s.n+' looks up, not down.','You find a field of wind chimes nobody hung. '+s.n+' sits and listens.']
+  ][t][(s.track[t]-1)%3];chime([291,489,392][t]);
+ }
+ after();
+}
+function evolve(){if(!ready())return;const d=dominant(),f=s.stage===1?sig[d]:sig[s.family]+sig[d];s.family=s.stage===1?d:s.family;s.stage++;s.form=f;s.track=[0,0,0];s.steps=0;discover(f);note=s.n+' becomes '+forms[f][0]+'. '+forms[f][1];animate=true;chime(468);after();}
+function select(i){s.loc=i;travelNote='';after();}
+function expedition(){
+ if(s.stage<2){travelNote='Come back when your partner’s first ability has awakened.';render();return;}
+ const i=s.loc;
+ if(s.lamps.includes(i)){travelNote=districts[i][4];render();return;}
+ const bridge=s.stage===3&&learned().size===1&&s.lamps.length===1&&s.bond>=12&&s.lamps[0]!==i;
+ if(!learned().has(i)&&!bridge){travelNote=districts[i][2]+' Try a different route or grow a matching second ability.';render();return;}
+ if(s.food<19||s.energy<20){travelNote='Set out fed and rested. The route takes a bit of energy.';render();return;}
+ s.food-=12;s.energy-=16;s.lamps.push(i);travelNote=(bridge?'Your partner relays its first lantern through the tide. ':'')+(s.lamps.length===1?'First lantern lit. ':s.lamps.length===2?'Second lantern lit. ':'Third lantern lit. ')+districts[i][3];note=s.n+' stays close the whole way home.';chime(565);after();
+}
+function awaken(){if(s.stage!==3||s.lamps.length<2||s.awake)return;s.awake=true;note='Beneath the world, the largest light answers the smallest. '+s.n+' doesn’t leave your side.';travelNote='The tide carries sunrise back to Brackenwire.';animate=true;chime(618);after();}
+function journal(on){$('journal-modal').hidden=!on;if(on){$('confirm-lineage').hidden=true;renderJournal();$('close-journal').focus();}else $('journal').focus();}
+function renderJournal(){
+ const list=$('journal-list');list.replaceChildren();
+ for(const [id,[label,desc]] of Object.entries(forms)){if(id==='Egg')continue;const el=document.createElement('div'),nm=document.createElement('b'),d=document.createElement('small');el.className='line';nm.textContent=s.seen.includes(id)?label:'Undiscovered';d.textContent=s.seen.includes(id)?desc:id.length===2?'Mature form':'Early form';el.append(nm,d);list.append(el);}
+ const a=document.createElement('p');a.className='finer';a.textContent=s.archive.length?'Sheltered partners: '+s.archive.map(p=>p.n+' ('+(forms[p.form]?.[0]??'partner')+')').join(' · '):'No sheltered partners yet.';list.append(a);
+ $('lineage').hidden=s.stage!==3;$('lineage-hint').textContent=s.stage===3?'A new lineage keeps this partner safe in the journal and preserves discoveries.':'A mature partner can be sheltered before beginning another lineage.';
+}
+function lineage(){if(s.stage!==3)return;const {seen,archive,sound}=s;archive.push({n:s.n,form:s.form,bond:s.bond,awake:s.awake});s=blank(seen,archive);s.sound=sound;note='Your previous partner is safe in the field journal. There’s a new tap from inside the shell.';travelNote='';journal(false);after();}
+function render(){
+ const f=forms[s.form];
+ $('form').textContent=s.stage?s.n+' · '+f[0]:f[0];$('status').textContent=note;
+ $('birth').hidden=!!s.stage;$('grown').hidden=!s.stage;$('evolve').disabled=!ready();
+ $('sound').textContent='Sound '+(s.sound?'on':'off');$('sound').setAttribute('aria-pressed',String(s.sound));
+ const mt=$('meters');mt.innerHTML=[['Fullness',s.food],['Energy',s.energy]].map(([k,v])=>'<div class="meter"><label>'+k+' '+v+'%</label><div class="track"><i style="width:'+clamp(v)+'%"></i></div></div>').join('');
+ $('focus').replaceChildren(...[...tags.map((k,i)=>k+' '+s.track[i]),'Bond '+s.bond].map(v=>{const el=document.createElement('span');el.textContent=v;return el;}));
+ $('forecast').textContent=!s.stage?'Warm the egg to begin.':s.stage===3?'Abilities: '+[...learned()].map(i=>tags[i]).join(' + ')+'. '+f[1]:'Next growth: '+Math.min(s.steps,maturity())+'/'+maturity()+' outings. '+(s.steps?'Current pull: '+tags[dominant()]+'.':'Garden for Root, play for Spark, roam for Drift.')+(s.steps>=maturity()&&!ready()?' Needs a clearer focus or a meal and rest.':'');
+ $('world-note').textContent=s.awake?'The Lantern Below is awake. Daybreak has returned to Brackenwire.':s.lamps.length+' / 2 lanterns needed. Use two abilities, or deepen the bond of a specialist to 12.';
+ $('route').textContent=districts[s.loc][1]+' '+(s.lamps.includes(s.loc)?'Lantern lit.':s.stage===3&&learned().size===1&&s.lamps.length===1?'A specialist with Bond 12 can relay its first lantern here.':districts[s.loc][2]);$('expedition').disabled=s.stage<2;
+ $('finish').hidden=s.awake||s.stage!==3||s.lamps.length<2;$('expedition-log').textContent=travelNote;
+ for(let i=0;i<3;i++)$('place-'+i).setAttribute('aria-pressed',String(i===s.loc));
+ $('place').textContent='BRACKENWIRE · '+districts[s.loc][0].toUpperCase();$('day').textContent=s.awake?'SUNRETURN':s.lamps.length?'LANTERN TIDE':'LONG NIGHT';
+ $('save-note').textContent=saved?'Saved on this device when browser storage is available. No decay while you’re away.':'Storage is unavailable in this browser. Progress will end when this page closes.';
+ draw(f[2]);if(!$('journal-modal').hidden)renderJournal();
+}
+const detail={
+ R:'<path d="M-25 2Q-64-49-90-17Q-65 10-35 18 M25 2Q64-49 90-17Q65 10 35 18" fill="#54856d" stroke="#203638" stroke-width="4"/><path d="M0-41Q-31-70-22-105Q1-91 3-66Q15-105 50-108Q49-76 9-45" fill="CUR" stroke="#203638" stroke-width="5"/><path d="M-70-19l36 25 M67-19L33 6 M24-78L5-51" fill="none" stroke="#cadca5" opacity=".55" stroke-width="2"/>',
+ S:'<path d="M-27-19l-28-34 8-39 14 22-4 13 29 23 M27-19l28-34-8-39-14 22 4 13-29 23" fill="CUR" stroke="#393547" stroke-width="5"/><path d="M-40 11l-26 2-14 30 32-11 13-13 M40 11l26 2 14 30-32-11-13-13" fill="#b87770" stroke="#413347" stroke-width="4"/><circle cx="0" cy="-64" r="6" fill="#ffc967" class="sway"/>',
+ D:'<path d="M-23-26Q-49-83-90-65Q-76-24-38 8 M23-26Q49-83 90-65Q76-24 38 8" fill="CUR" fill-opacity=".76" stroke="#38486b" stroke-width="5"/><path d="M-66-54L-38-15M63-54L38-15" stroke="#e3f2e8" stroke-width="3" opacity=".65"/><path d="M24 24Q89 48 111 10Q108 46 78 49Q45 58 23 38" fill="#657999" stroke="#38486b" stroke-width="5"/>',
+ RR:'<path d="M-43 5Q-81-27-100-11M-49-18Q-75-84-113-77M-65-57l-15-43 M46 3Q75-25 102-15M49-19Q81-84 118-71M70-57l19-46" stroke="#57916d" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M-106-76q13-12 20 1l-18 11m6-35q11-8 15 5l-9 7m200 16q-16-12-22 2l17 10m-7-37q-14-4-17 5l10 9" stroke="CUR" stroke-width="6" fill="none"/>',
+ RS:'<g stroke="#724765" stroke-width="4" fill="CUR"><path d="M0-27Q-49-111 0-118Q48-111 0-27"/><path d="M0-36Q-100-51-77-84Q-50-104 0-36"/><path d="M0-36Q100-51 77-84Q50-104 0-36"/></g>',
+ RD:'<path d="M-36 29Q-98-14-110-67Q-64-60-36 29M32 26Q89-14 108-82Q112-13 32 26" fill="CUR" fill-opacity=".58" stroke="#6ca9a1" stroke-width="4"/><path d="M-103-57L-29 39M101-65L31 39" stroke="#d6ffd8" stroke-width="2"/>',
+ SR:'<path d="M-54 15q-18 27-43 24l14-31-16-8 31-7 16-28 M54 15q18 27 43 24L83 8l16-8-31-7-16-28" fill="#ae7e70" stroke="#523d55" stroke-width="4"/><path d="M0-25Q-38-62 0-87Q32-63 0-25 M0-45q-14-15 0-28q13 12 0 28" fill="CUR" stroke="#9a6956" stroke-width="3"/>',
+ SS:'<g stroke="#62516a" stroke-width="4" fill="CUR"><circle cx="-56" cy="-77" r="15"/><circle cx="-22" cy="-105" r="15"/><circle cx="22" cy="-105" r="15"/><circle cx="56" cy="-77" r="15"/></g><path d="M-56-77q15 18 34-28q22-14 44 0q19 43 34 28" stroke="#fff3a7" stroke-width="2" fill="none"/>',
+ SD:'<path d="M-18 11Q-122 21-106-76Q-44-64-18 11M18 11Q122 21 106-76Q44-64 18 11" fill="CUR" opacity=".64" stroke="#697aaa" stroke-width="5"/><path d="M-99-66l30 58 36 1 M99-66L69-8l-36 1" stroke="#e8e7fd" stroke-width="3" fill="none"/>',
+ DR:'<path d="M-46 28Q-108 39-97-46Q-72-23-64 9 M44 28Q109 39 110-38Q82-20 64 9" fill="CUR" stroke="#3a7f79" stroke-width="4"/><path d="M-78-1q-33-32-5-51q26 26 5 51 M78-1q32-32 5-51q-26 26-5 51" fill="#a1d694" stroke="#4b8b78" stroke-width="4"/>',
+ DS:'<path d="M-32 8L-112-20-77-64-29-25M32 8l80-28L77-64 29-25" fill="CUR" stroke="#706290" stroke-width="4"/><path d="M-109-20l70-8-38-36 M109-20l-70-8 38-36" fill="none" stroke="#f3caea" stroke-width="3"/>',
+ DD:'<path d="M30 24Q96 57 124 1Q137 48 93 60Q51 71 20 37" fill="CUR" fill-opacity=".68" stroke="#597a9d" stroke-width="5"/><path d="M-23-29Q-18-98 23-102Q58-106 66-78" fill="none" stroke="#657f99" stroke-width="6"/><circle cx="66" cy="-78" r="9" fill="#e2eea3" class="sway"/>'
+};
+function avatar(c){
+ const f=s.form;
+ if(f==='Egg')return '<ellipse cx="0" cy="57" rx="51" ry="11" fill="#26313e"/><path d="M-35 33Q-42-8-14-49Q0-67 15-45Q44-6 35 33Q30 52 0 53Q-32 52-35 33Z" fill="'+c+'" stroke="#524e62" stroke-width="5"/><path d="M-11-34L-22-15-12-8-23 7 M12-44l9 12" fill="none" stroke="#e0a789" stroke-width="4"/><circle cx="11" cy="25" r="8" fill="#fff3ab" class="sway"/>';
+ const outer=(detail[f[0]]??'')+(detail[f.length===2?f:'none']??'');
+ const shape=f==='Wick'?'M-44 6Q-41-42-4-39Q26-51 44-23Q67 7 38 38Q0 64-37 39Q-52 28-44 6Z':f[0]==='R'?'M-60 16Q-55-22-33-31Q-11-45 16-35Q58-41 64 19L52 47-50 47Z':f[0]==='S'?'M-58 16L-33-25 0-39 33-25 58 16 36 44-36 44Z':'M-69 9Q-42-42 3-39Q45-40 66 11Q40 49 2 52Q-43 50-69 9Z';
+ return '<ellipse cx="0" cy="59" rx="67" ry="12" fill="#23333e"/>'+outer.replaceAll('CUR',c)+'<path d="'+shape+'" fill="'+c+'" stroke="#3c4b52" stroke-width="6"/><path d="M-35 28Q-26 53 0 53Q26 53 35 28Q13 13 0 18Q-17 12-35 28Z" fill="#fff2cc" opacity=".83"/><path d="M-40 37l-5 14h23l2-8m60-6 5 14H22l-2-8" fill="'+c+'" stroke="#3c4b52" stroke-width="4"/><rect x="-22" y="-8" width="8" height="12" rx="3" fill="#282639"/><rect x="14" y="-8" width="8" height="12" rx="3" fill="#282639"/><circle cx="-20" cy="-5" r="1.5" fill="#fff9df"/><circle cx="16" cy="-5" r="1.5" fill="#fff9df"/><path d="M-7 7q7 7 14 0" stroke="#765a67" stroke-width="3" fill="none"/><circle cx="0" cy="31" r="7" fill="'+c+'" class="sway"/>';
+}
+function draw(c){
+ const colors=[['#203337','#34595b','#719280'],['#292c42','#48486c','#71688c'],['#222d51','#355c7a','#6995a1']][s.loc];
+ let items='';
+ for(let i=0;i<43;i++){const x=(i*179+23)%560,y=(i*31+9)%137;items+='<rect x="'+x+'" y="'+y+'" width="'+(i%6===0?3:1)+'" height="'+(i%6===0?3:1)+'" fill="'+(i%4===0?'#f5da9f':'#abcfdb')+'" opacity="'+(.34+.12*(i%4))+'"/>';}
+ for(let i=0;i<11;i++){const b=i*57-5,x=b+(i%2)*8,y=104+(i*19)%45;
+ items+='<path d="M'+x+' 202l19-'+(181-y)+' 22-14 18 20 10 151Z" fill="'+colors[1]+'"/><path d="M'+(x+24)+' '+(y+10)+'v32m7-14v19" stroke="'+colors[2]+'" opacity=".46"/>';}
+ for(let i=0;i<15;i++){const x=(i*107)%560,y=165+(i*21)%85;items+='<path d="M'+x+' '+y+'h'+(18+i%7*4)+'" stroke="'+colors[2]+'" opacity=".55"/>';}
+ let skyline='';
+ if(s.loc===0)for(let i=0;i<7;i++){const x=i*88;skyline+='<path d="M'+x+' 197q35-29 13-122l13 19 15-24q-10 75 28 109" stroke="#769e88" stroke-width="4" fill="none" opacity=".75"/><circle cx="'+(x+17)+'" cy="77" r="4" fill="#ccdfa0" opacity=".7"/>';}
+ if(s.loc===1)for(let i=0;i<6;i++){const x=17+i*96;skyline+='<path d="M'+x+' 196v-82q22-60 51 0v82m-47-63h45m-45 12h45" stroke="#9d83a8" opacity=".62" stroke-width="3" fill="none"/>';}
+ if(s.loc===2)for(let i=0;i<7;i++){const x=i*82;skyline+='<ellipse cx="'+(x+25)+'" cy="'+(130+i%3*9)+'" rx="49" ry="26" stroke="#89b5bc" opacity=".45" stroke-width="2" fill="none"/>';}
+ const glow=s.awake?'#ffe3aa':c;
+ const caption=s.stage?forms[s.form][0]+' in '+districts[s.loc][0]:'An egg on a ledge above the tide';
+ $('scene').innerHTML='<title id="scene-title">'+caption+'</title><defs><radialGradient id="halo"><stop stop-color="'+glow+'" stop-opacity=".42"/><stop offset="1" stop-color="'+glow+'" stop-opacity="0"/></radialGradient><linearGradient id="tide" x2="0" y2="1"><stop stop-color="'+colors[1]+'"/><stop offset="1" stop-color="#182334"/></linearGradient></defs><rect width="560" height="325" fill="'+colors[0]+'"/><circle cx="386" cy="64" r="'+(s.awake?51:29)+'" fill="'+(s.awake?'#ffd794':'#b2bbc4')+'" opacity=".74"/><circle cx="380" cy="56" r="17" fill="'+colors[0]+'" opacity="'+(s.awake?'.08':'.55')+'"/>'+items+skyline+'<path d="M0 196Q147 162 300 200T560 192V325H0Z" fill="url(#tide)"/><path d="M0 229Q118 203 560 235M0 255Q260 217 560 264" fill="none" opacity=".4" stroke="'+colors[2]+'" stroke-width="2"/><ellipse cx="280" cy="230" rx="155" ry="114" fill="url(#halo)" class="sway"/><path d="M97 307l94-49 59 9 50-15 91 30 64 25Z" fill="#283849" stroke="#637a79" stroke-width="3"/><g transform="translate(280 199)"><g class="'+(animate?'wake':'')+'"><g class="partner">'+avatar(c)+'</g></g></g>'+(s.awake?'<path d="M268 51l12-26 12 26-12 19Z" fill="#ffe8b7" class="sway"/>':'');
+ animate=false;
+}
+for(const k of ['feed','rest','play','garden','explore','bond'])$(k).onclick=()=>care(k);
+$('hatch').onclick=hatch;$('name').addEventListener('keydown',e=>{if(e.key==='Enter')hatch();});$('evolve').onclick=evolve;
+for(let i=0;i<3;i++)$('place-'+i).onclick=()=>select(i);
+$('expedition').onclick=expedition;$('finish').onclick=awaken;$('journal').onclick=()=>journal(true);$('close-journal').onclick=()=>journal(false);
+$('lineage').onclick=()=>{$('confirm-lineage').hidden=false;$('confirm-lineage').focus();};$('confirm-lineage').onclick=lineage;
+$('sound').onclick=()=>{s.sound=!s.sound;chime(370);after();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('journal-modal').hidden)journal(false);if(e.key==='Tab'&&!$('journal-modal').hidden){const bs=[...$('journal-modal').querySelectorAll('button:not([hidden])')],first=bs.at(0),last=bs.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+render();
+</script></body></html>

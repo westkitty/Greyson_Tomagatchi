@@ -1,0 +1,318 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101823"><title>Lantern Pocket</title><style>
+:root{color-scheme:dark;--ink:#f6eed9;--soft:#ccd8dc;--mint:#aee5d0;--gold:#ffd8a0;--deck:#294252;--line:#608396;--dark:#111e2e}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 52% 16%,#324b5b 0,#192b3a 39%,#0c1522 88%);font:16px/1.35 system-ui,sans-serif;color:var(--ink);min-height:100vh}.stage{width:min(665px,100%);margin:auto;padding:clamp(7px,3vw,30px) clamp(6px,2vw,18px)}.label{font:700 11px ui-monospace,monospace;letter-spacing:.17em;color:#c8eddf}.shell{background:linear-gradient(141deg,#567485,#375565 38%,#233d50 85%);border:2px solid #799aaa;border-radius:36px 36px 64px 64px;padding:clamp(10px,3vw,22px);box-shadow:inset 0 0 0 4px #a7c6cd2a,inset 0 -7px #101f354a,0 9px #0c1827,0 16px 42px #07101cbd}.model{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 5px 10px}.model h1{font:900 clamp(18px,4vw,26px)/1 ui-monospace,monospace;letter-spacing:-.055em;margin:3px 0}.led{align-self:center;font:700 11px ui-monospace,monospace;white-space:nowrap;color:#def5de}.led::before{content:'';display:inline-block;width:8px;height:8px;background:#a0e2a0;border-radius:50%;box-shadow:0 0 8px #b3faae;margin-right:5px}.bezel{border-radius:19px;background:#152535;border:3px solid #203747;box-shadow:inset 0 0 0 2px #58788a,0 3px #192b3b;padding:8px}.bezel canvas{width:100%;display:block;aspect-ratio:320/156;image-rendering:pixelated;border-radius:7px;background:#243e55}.hud{font:700 12px ui-monospace,monospace;display:flex;justify-content:space-between;gap:8px;padding:7px 4px 2px;color:#e7eccc}.hud strong{color:var(--gold)}.modes{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0 7px}button,input{min-height:44px;font-size:14px}button{border:1px solid #7b9aa7;border-bottom:3px solid #172d3f;background:#365465;color:var(--ink);font-family:ui-monospace,monospace;font-weight:700;cursor:pointer;border-radius:8px;padding:5px 8px}button:hover:not(:disabled){filter:brightness(1.18)}button:active:not(:disabled){transform:translateY(1px)}button:disabled{cursor:default;opacity:.54}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffdf8d;outline-offset:2px}.modes button{font-size:clamp(10px,2.5vw,13px);padding-inline:0}.modes button[aria-pressed=true],.gold{background:var(--gold);color:#271d24;border-color:#ac815e}.viewport{background:#192b3c;border:1px solid #7593a1;border-radius:10px;padding:9px 11px;min-height:136px}.viewport h2{font:800 16px ui-monospace,monospace;margin:0 0 4px}.viewport p{margin:5px 0}.small{font-size:13px;color:var(--soft)}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font:700 12px ui-monospace;margin:5px 0}.metrics span{background:#122334;padding:4px 5px;border-radius:3px}.metrics b{color:var(--mint)}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0}.keys button{padding-inline:4px}.action-base{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;margin:10px 2px 4px}.action-base button{border-radius:40px;min-height:49px;box-shadow:0 2px #102132;background:#223747}.action-base button:nth-child(2){background:#704e64}.action-base button:nth-child(3){background:#3e6a67}.log{font-size:13px;margin:7px 4px 3px;min-height:2em;color:#f5e6c7}.foot{margin:14px 8px 2px;color:#c1d0d9;font-size:12px}.foot a{color:#e7e8bd}.name-row{display:grid;grid-template-columns:1fr auto;gap:6px}.name-row input{min-width:0;background:#122232;border:1px solid #7da3ad;border-radius:5px;padding:6px;color:var(--ink)}.ticket{border-left:3px solid #ffcf8c;background:#273345;padding:5px 8px}.notch{height:5px;background:repeating-linear-gradient(90deg,#9fb6bc 0px,#9fb6bc 4px,#203649 5px,#203649 8px);width:46px;border-radius:3px}.targets{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.hot{color:#10242a;background:#b7f0d0;border-color:#edffe1}.viewport output{display:block;color:var(--mint);font-weight:700}.history{max-height:125px;overflow:auto;overflow-wrap:anywhere}.evnote{font-size:14px;color:#ffe5a1} [hidden]{display:none!important}
+</style></head><body><main class="stage"><section class="shell" aria-label="Lantern Pocket handheld">
+<header class="model"><div><div class="label">BRACKENWIRE PORTABLE</div><h1>Lantern Pocket</h1></div><div class="led">TIDE LINK</div></header>
+<div class="bezel"><canvas id="screen" width="320" height="156" role="img" aria-label="Your Lantern companion"></canvas><div class="hud"><strong id="form"></strong><span id="date"></span></div></div>
+<div class="modes" aria-label="Handheld modes"><button id="tab-care">Care</button><button id="tab-train">Train</button><button id="tab-roam">Roam</button><button id="tab-cup">Cup</button><button id="tab-log">Journal</button></div>
+<div class="viewport" id="view"></div><p class="log" id="notice" aria-live="polite"></p>
+<div class="action-base"><button id="prev" aria-label="Previous mode">◀ Mode</button><button id="nap">Next day</button><button id="sound" aria-pressed="false">Sound off</button></div>
+<div class="model" aria-hidden="true"><span class="label">LP–02</span><span class="notch"></span></div></section>
+<p class="foot" id="save-note">Saves here on this device. Days advance while you play, not while you’re away.</p><p class="foot"><a href="classic.html">Open the original Lantern Below</a></p>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id), view=$('view'), cv=$('screen'), g=cv.getContext('2d');
+const cut=(x,max=100)=>Math.max(0,Math.min(max,x)), key='lantern-pocket-v2';
+const modes=['care','train','roam','cup','log'], styles=['Root','Spark','Drift'], groups=['R','S','D'];
+const species={
+ Egg:['Unlit Egg',0,'#ffdca1'],Wick:['Wickling',0,'#ffdda1'],
+ R:['Rootbell',0,'#a4e3a3'],S:['Coilsprite',1,'#ffd480'],D:['Kitefin',2,'#a8d7f0'],
+ RR:['Grovewarden',0,'#9fd595'],RS:['Thunderbloom',1,'#ffd27d'],RD:['Reedglass',2,'#8be9c0'],
+ SR:['Kilnheart',0,'#ff9d7f'],SS:['Stormdrum',1,'#ffe18e'],SD:['Glasswing',2,'#b8c5ff'],
+ DR:['Tidemantle',0,'#8cdec4'],DS:['Prism Ray',1,'#e0baff'],DD:['Farcurrent',2,'#acd9ff'],
+ XR:['Bramble Back',0,'#b1a8cf'],XS:['Cindercoil',1,'#e7a19f'],XD:['Gloamfin',2,'#9cb8cb'],
+ BR:['Hearthgrove',0,'#f9b6a2'],BS:['Sunspindle',1,'#ffd979'],BD:['Velvet Tide',2,'#a6e3e5']
+};
+const events=[
+ ['A knock from inside the shell','Your partner brings an empty shell that is knocking back.','Warm it','Hang it as a chime','The shell purrs. Your partner curls around it.','The chime keeps time with your steps.',[5,0,0,1,0],[0,3,1,0,2]],
+ ['The Mirror Tide','A reflection makes faces that your partner hasn’t made yet.','Wave first','Race it','The reflection waves back two seconds early.','Your partner outruns itself.',[4,1,0,0,1],[1,4,0,0,2]],
+ ['Courier with no shadow','A courier asks you to carry a letter that weighs more when opened.','Keep it sealed','Read it together','Your partner carries it all the way.','It’s addressed to the tide. The tide reads it aloud.',[4,1,0,1,0],[1,3,0,0,2]],
+ ['Stolen pillow','Your partner steals the only dry pillow and looks very busy.','Bring another pillow','Claim the dry one','A second pillow is all it wanted. It makes room.','It hands it over, but remembers who got the soft one.',[5,3,1,0,0],[-3,0,0,1,0]],
+ ['Coil in the rain','Lightning curls into a tiny coil above a collapsed roof.','Collect it','Shelter instead','It sits in your partner’s palm like a tame storm.','You listen to rain and share the last dry blanket.',[1,1,0,2,0],[5,3,0,1,0]],
+ ['The Lamps Go Out','The whole harbor turns off mid-sentence.','Lead by touch','Wait for the beacons','Your partner finds the rail by memory.','When the lights return, it’s still holding on.',[2,4,0,0,1],[5,1,1,0,0]],
+ ['Glass Tooth','A child drops a glass tooth in the tide pool.','Return the tooth','Trade for a prism','The child leaves a ribbon on your partner’s neck.','Your partner learns what purple sounds like.',[6,2,0,0,0],[1,3,0,1,1]],
+ ['A Cup Invitation','The reigning champion sends a challenge on a pastry box.','Train together','Eat the pastry','The champion’s footwork is in the crease.','Your partner eats the imprint first.',[2,0,1,1,1],[4,5,0,0,0]],
+ ['Muddy Footprints','The apartment ceiling has your partner’s footprints on it.','Wash up together','Follow the prints','It stays still, even for the toes.','Behind the ceiling: a tiny ladder and more mud.',[5,1,1,0,0],[1,4,0,0,2]],
+ ['Second Breakfast','A vendor mistakes your partner for the organizer of a banquet.','Share the tray','Ask for training fuel','The vendor sends you home with a clean towel.','Your partner chooses the loudest fruit.',[5,3,0,0,0],[2,2,2,0,0]],
+ ['Open Window','A breeze steals your partner’s favorite feather.','Get it back','Make a kite','It doesn’t mind how long you take.','The kite flies low, on purpose.',[5,2,0,0,1],[1,4,0,0,2]],
+ ['Lost and Found','Someone leaves a name tag at your door: your name, not the partner’s.','Wear it','Put it in the journal','Your partner seems pleased to have an official human.','Years from now, you’ll remember who wrote it.',[6,2,0,0,0],[3,3,1,0,0]],
+ ['Not a Flower','A bulb opens into a mouth and asks what day it is.','Plant it','Answer honestly','It never flowers, but it keeps good time.','“Late,” you say. The bulb respects you.',[3,1,0,1,0],[3,2,0,1,1]],
+ ['A Quiet Refusal','Your partner sits down halfway to training.','Cancel the drill','Offer a shorter drill','You learn the quickest way home together.','It agrees to one rep and does it beautifully.',[7,3,0,0,0],[2,2,1,0,1]],
+ ['An Empty Medal','Your partner brings home a medal with no event engraved on it.','Make up a title','Give it back','“Most Reliable Sound in the Dark.” It approves.','The owner was waiting at exactly that corner.',[5,3,0,1,0],[4,2,0,0,2]],
+ ['Moon in a Teacup','You pour tea, and a small moon surfaces.','Drink around it','Pour it back','Your partner waits for you to finish the whole eclipse.','The sea moves over to make room.',[4,3,0,1,0],[4,2,0,0,2]],
+ ['No-Entry Bridge','A sign says the bridge is off-limits to anyone afraid of heights.','Stay on this side','Ask the bridge keeper','You find a low path the sign forgot to mention.','The bridge keeper unhooks the handrail ladder.',[5,2,1,0,0],[2,3,0,0,2]],
+ ['Snow in the Kitchen','It snows indoors for four minutes. Only your partner is surprised.','Build a friend','Melt it carefully','The friend has your partner’s skeptical eyebrows.','The kitchen smells briefly like rain.',[4,5,0,0,1],[4,2,1,1,0]],
+ ['Training Rival','A rival offers to teach your partner their finishing move.','Accept graciously','Practice your own','It’s a feint disguised as a mistake.','Your partner makes the last rep entirely its own.',[3,2,0,1,1],[2,2,2,0,0]],
+ ['The Forgotten Mess','A trail of tiny boot prints ends at a very real mess.','Clean it promptly','Leave it for later','Your partner helps by guarding the clean side.','It remembers the smell and who walked away.',[6,2,0,0,0],[-9,-3,0,0,0]],
+ ['Rusted Relay','Someone left a rusted relay humming in the gutter.','Repair it','Leave it in peace','There’s a station on it you can only hear together.','Your partner says goodbye with a tap.',[2,3,0,2,0],[5,2,0,0,1]],
+ ['The Glass Parade','Nobody knows the parade route. Everyone is walking anyway.','Join the procession','Watch from above','You march behind a trumpet the size of a door.','Your partner finds two drowsy lanterns over the bay.',[4,5,0,1,1],[3,3,0,0,2]],
+ ['Fractured Bell','A dead bell rings once when your partner gets close.','Touch it together','Teach it a rhythm','The crack holds a quiet note.','The bell picks up the fourth beat by itself.',[6,2,0,0,0],[2,3,0,2,0]],
+ ['The Morning After','The lights finally go out before you do. Your partner is still awake.','Sit until it sleeps','Tell an old story','By dawn, it’s asleep on your boot.','It remembers the last word, not the lesson.',[7,3,0,0,0],[4,4,1,0,1]]
+];
+const trip=['Root Archive','Glass Choir','Undertow','Bell Dunes','Iron Reef','Farwater'];
+function blank(prev=null){return {v:2,n:'',form:'Egg',stage:0,day:1,turn:0,food:78,energy:83,joy:61,trust:48,grudge:0,mess:0,messAge:0,trained:[1,1,1],phase:[0,0,0],last:0,kin:-1,xp:0,route:0,stamp:[],event:null,history:[],discovered:prev?.discovered??[],archive:prev?.archive??[],cups:[],entered:0,match:null,sound:prev?.sound??false};}
+let s=blank(),saving=true;
+try{let old=JSON.parse(localStorage.getItem(key));if(old?.v===2&&species[old.form]&&Array.isArray(old.phase)&&Array.isArray(old.history))s=old;else{
+ let v=JSON.parse(localStorage.getItem('lantern-below-v1'));if(v?.stage&&species[v.form]){s.n=String(v.n).slice(0,20);s.stage=v.stage;s.form=v.form;s.kin=groups.indexOf(v.form[0]);s.discovered=(v.seen??[]).filter(x=>species[x]);s.trust=cut(48+(Number(v.bond)||0));s.food=cut(Number(v.food)||75);s.energy=cut(Number(v.energy)||80);}
+}}catch{saving=false;}
+let screen=s.match?'cup':'care',note=s.stage?'You’re back. The tide has been holding your place.':'An egg rides in the pocket where you used to carry a spare battery.',mini=null,sparkAnim=0;
+function store(){try{localStorage.setItem(key,JSON.stringify(s));}catch{saving=false;}}
+function say(text){note=text;store();render();}
+function discover(){if(!s.discovered.includes(s.form))s.discovered.push(s.form);}
+function plus(name,d){s[name]=cut(s[name]+d);}
+function changeTrust(t){plus('trust',t);if(t>=4)plus('grudge',-2);if(t<0)plus('grudge',-t);}
+function highest(){const n=Math.max(...s.phase);return s.phase[s.last]===n?s.last:s.phase.indexOf(n);}
+function month(){return Math.ceil(s.day/30);}
+function dayOf(){return (s.day-1)%30+1;}
+function salutation(){return s.grudge>=35?'Resentful':s.trust>=76?'Devoted':s.trust>=57?'Affectionate':s.trust<34?'Wary':'Curious';}
+function evolveReady(){return s.stage===1?s.xp>=5:s.stage===2?s.xp>=7:false;}
+function mark(i,n=1){s.phase[i]+=n;s.trained[i]=Math.min(36,s.trained[i]+n);s.last=i;s.xp++;}
+function maybeEvent(force=false){
+ if(s.event!==null||s.history.length>=events.length)return false;
+ if(!force&&(s.day%2!==0||s.history.some(x=>x.d===s.day)))return false;
+ let choices=events.map((_,i)=>i).filter(i=>!s.history.some(x=>x.i===i));
+ let pick=s.mess&&s.messAge>1&&choices.includes(19)?19:choices[(s.day*37+s.turn*11+s.route*5+choices.length)%choices.length];
+ s.event=pick;return true;
+}
+function tick(cost=1){
+ s.turn+=cost;
+ if(s.turn>=3){s.turn=0;s.day++;plus('food',-13);plus('energy',-4);plus('joy',-4);
+  if(s.food>28&&s.day%2===0)s.mess=cut(s.mess+1,3);
+  if(s.mess){s.messAge++;if(s.messAge>=2){changeTrust(-7);plus('joy',-7);}}
+  if(s.food<=18){changeTrust(-4);plus('joy',-5);}
+  maybeEvent();
+ }
+}
+function hatch(){
+ if(s.stage)return;
+ const inp=$('pet-name');s.n=inp?.value.trim().slice(0,20)||'Wick';s.stage=1;s.form='Wick';discover();sparkAnim=performance.now();ping(484);say(s.n+' tumbles out, checks for your hand, and chirps when it finds it.');
+}
+function care(which){
+ if(!s.stage||mini||s.match)return;
+ if(which==='clean'){
+  if(!s.mess){say('The nest is already tidy. Your partner inspects your work anyway.');return;}
+  s.mess=0;s.messAge=0;changeTrust(9);plus('joy',12);say(s.n+' walks barefoot through the clean spot first. Trust rises; resentment eases.');return;
+ }
+ if(which==='feed'){
+  if(s.food>81){say('Full enough. '+s.n+' saves the berry for later.');return;}
+  plus('food',32);plus('joy',4);if(s.food>68&&s.turn===2)s.mess=cut(s.mess+1,3);changeTrust(2);say(s.n+' eats a saltberry down to the bright end.');return;
+ }
+ if(which==='rest'){
+  plus('energy',40);plus('joy',4);say(s.n+' sleeps in the sleeve of the case.');return;
+ }
+ if(which==='bond'){
+  if(s.food<18||s.messAge>2){say(s.n+' won’t settle yet. Take care of what it needs first.');return;}
+  changeTrust(6);plus('joy',8);tick();say(s.n+' leans in. Sometimes mending trust is the whole outing.');return;
+ }
+}
+function evolve(){
+ if(!evolveReady())return;
+ const t=highest();let f=groups[t];
+ if(s.stage===1)s.kin=t;
+ else f=(s.grudge>=32?'X':s.trust>=80&&s.joy>=65?'B':groups[s.kin]??groups[t])+groups[t];
+ s.stage++;s.form=f;s.phase=[0,0,0];s.xp=0;discover();sparkAnim=performance.now();ping(583);
+ say(s.n+' becomes '+species[f][0]+'. '+(f[0]==='X'?'It learned to guard its distance. You can still regain its trust.':f[0]==='B'?'It grows toward the hand it trusts.':'It carries what you practiced together into its new body.'));
+}
+function roam(i){
+ if(!s.stage||s.match||s.event!==null||s.energy<12||s.food<16)return;
+ s.route=i;plus('energy',-10);plus('food',-7);plus('joy',8);mark(i%3,1);tick();
+ const unique=!s.stamp.includes(i);if(unique)s.stamp.push(i);
+ if(s.event===null&&(unique||s.turn===1))maybeEvent(true);
+ ping([422,477,520][i%3]);say('In '+trip[i]+', '+s.n+' '+['plants a seed in running water.','finds a circuit that sings when touched.','walks out past the foam and waits for you.'][i%3]+(s.event!==null?' Something unexpected happened.':''));
+}
+function chooseEvent(choice){
+ if(s.event===null)return;const i=s.event,e=events[i],v=e[6+choice];
+ changeTrust(v[0]);plus('joy',v[1]);for(let j=0;j<3;j++){s.phase[j]+=v[2+j];s.trained[j]=Math.min(36,s.trained[j]+v[2+j]);if(v[2+j])s.last=j;}
+ if(i===19){if(choice===0){s.mess=0;s.messAge=0;}else s.mess=cut(s.mess+1,3);}
+ s.history.push({i,c:choice,d:s.day});s.event=null;ping(choice?480:430);say(e[4+choice]);
+}
+function next(){
+ if(!s.stage||mini||s.match)return;
+ tick(3-s.turn);plus('energy',27);
+ say(s.messAge>=2&&s.mess?s.n+' backs away from your hand. The old mess is still in the nest.':s.event!==null?'A new day, and something wants your attention. Check Roam.':'The next tide rolls in. The nest is quiet.');
+}
+let ac;
+function ping(f=385){if(!s.sound)return;try{ac??=new AudioContext();ac.resume().catch(()=>{});const t=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.type='triangle';o.frequency.value=f;a.gain.setValueAtTime(.04,t);a.gain.exponentialRampToValueAtTime(.001,t+.23);o.connect(a);a.connect(ac.destination);o.start();o.stop(t+.24);}catch{}}
+const moves=['Guard','Burst','Slip'], drills=['Pulse Timing','Wind Step','Lantern Memory'];
+const rivals=[['Pebble Ruff','Blue Wisp','Copper Jaw'],['Mosswake','Candlemare','Prism Silt'],['Amber Lark','Thimble Storm','Warden Noct']];
+function startDrill(i){
+ if(s.energy<16||s.food<14){say('Feed and rest before training.');return;}
+ if(s.trust<24&&s.grudge>30){say(s.n+' refuses a drill right now. Clean the nest and spend some time together.');return;}
+ const seq=Array.from({length:i===2?5:7},(_,k)=>(s.day*7+s.turn*3+k*k+2*k+(k%2?s.trained[i]:0))%3);
+ mini={i,seq,index:0,score:0,t:performance.now(),phase:i===2?'show':'play'};
+ say(i===0?'Stop the marker in the bright band three times.':i===1?'Match the stepping stones. A wrong answer counts as a miss.':'Read the five notes, then tape them back from memory.');
+}
+function markPos(t=performance.now()){const x=((t-(mini?.t??t))/1150)%2;return 100*(x<=1?x:2-x);}
+function miniKey(x){
+ if(!mini||mini.phase!=='play')return;
+ if(mini.i===0){const p=markPos(),target=mini.index%2?32:66;mini.score+=Number(Math.abs(p-target)<=14);mini.index++;mini.t=performance.now();}
+ else{mini.score+=Number(x===mini.seq[mini.index]);mini.index++;}
+ const total=mini.i===0?3:mini.seq.length;
+ if(mini.index>=total){
+  const {i,score}=mini;mini=null;const gain=Math.max(1,Math.ceil(score/2));
+  plus('energy',-16);plus('food',-9);plus('joy',score>total/2?9:2);if(score>=total-1)changeTrust(2);mark(i,gain);tick();ping(424+score*35);
+  say(drills[i]+': '+score+'/'+total+'. '+styles[i]+' training +'+gain+'.'+(evolveReady()?' Growth is ready in Care.':''));
+ }else{ping(340+mini.score*48);render();}
+}
+function register(){
+ if(dayOf()!==30||s.entered===month()||s.stage<2||s.match)return;
+ s.entered=month();s.match={m:month(),r:0,t:0,p:0,e:0,stats:[],last:'The first rival steps into the light.'};
+ say('Your partner enters the monthly Tide Cup. It remembers its training.');
+}
+function bout(i){
+ const m=s.match;if(!m)return;
+ const enemy=(m.r+m.t*2+m.m)%3, beating=(enemy+1)%3;
+ const specialty=s.stage===3?species[s.form][1]===i?3:0:0;
+ const ours=s.trained[i]+specialty+(i===beating?6:i===enemy?1:-2)+Math.floor(s.trust/20)-Math.floor(s.grudge/22)-(s.energy<19?3:0);
+ const theirs=4+2*m.r+Math.min(15,m.m)+((i+1)%3===enemy?2:0);
+ if(ours>=theirs)m.p++;else m.e++;
+ m.last=moves[i]+' vs '+moves[enemy]+': '+(ours>=theirs?'round won.':'the rival takes the round.');
+ m.t++;plus('energy',-4);
+ if(m.p>=2||m.e>=2||m.t===3){
+  const won=m.p>m.e;m.stats.push(won);
+  if(!won||m.r===2){
+   const gold=won&&m.r===2;s.cups.push({m:m.m,wins:m.stats.filter(Boolean).length,gold});s.match=null;plus('joy',gold?18:4);if(gold){s.xp++;changeTrust(5);sparkAnim=performance.now();}
+   say(gold?s.n+' wins the Tide Cup. The crowd’s lamps rise one by one.':'Knocked out after '+m.stats.filter(Boolean).length+' win(s). Your partner can enter again next month.');return;
+  }
+  m.r++;m.t=0;m.p=0;m.e=0;m.last+=' Next rival takes the ring.';
+ }
+ say(m.last);
+}
+function openMode(m){
+ if(!modes.includes(m))return;if(s.match&&m!=='cup'){note='Finish or withdraw from the current cup before changing modes.';render();return;}if(mini&&m!=='train'){note='Finish or end the drill before changing modes.';render();return;}
+ screen=m;render();
+}
+const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const btn=(id,t,more='')=>'<button id="'+id+'" '+more+'>'+safe(t)+'</button>';
+const buttons=(html)=>'<div class="keys">'+html.join('')+'</div>';
+const metric=(l,v)=>'<span>'+l+' <b>'+safe(v)+'</b></span>';
+function render(){
+ $('form').textContent=s.stage?s.n+' · '+species[s.form][0]:species.Egg[0];$('date').textContent='M'+month()+' · DAY '+dayOf()+'/30';
+ cv.setAttribute('aria-label',(s.n||'Unlit Egg')+' in '+trip[s.route]+(s.mess?', with '+s.mess+' mess in the nest':''));
+ $('notice').textContent=note;$('nap').disabled=!s.stage||!!mini||!!s.match;
+ $('sound').textContent='Sound '+(s.sound?'on':'off');$('sound').setAttribute('aria-pressed',s.sound);
+ $('save-note').textContent=saving?'Saves here on this device. Days advance while you play, not while you’re away.':'Browser storage is unavailable; progress lasts while this page stays open.';
+ for(const k of modes){$('tab-'+k).setAttribute('aria-pressed',k===screen);$('tab-'+k).disabled=!s.stage&&k!=='care';}
+ const old=document.activeElement?.id;
+ if(!s.stage){
+  view.innerHTML='<h2>New partner</h2><p class="small">The body it grows depends on habits, training, and how it feels about you.</p><label class="small" for="pet-name">Name your partner</label><div class="name-row"><input id="pet-name" maxlength="20" placeholder="Wick">'+btn('hatch','Warm egg','class="gold"')+'</div>';
+  $('hatch').onclick=hatch;$('pet-name').onkeydown=e=>{if(e.key==='Enter')hatch();};
+ }else if(screen==='care'){
+  const lead=styles[highest()], pred=s.stage===2?(s.grudge>=32?'Guarded branch':s.trust>=80&&s.joy>=65?'Devoted branch':lead+' emphasis'):'';
+  view.innerHTML='<h2>Care · '+salutation()+'</h2><div class="metrics">'+[metric('Fullness',s.food),metric('Energy',s.energy),metric('Joy',s.joy),metric('Trust',s.trust),metric('Grudge',s.grudge),metric('Mess',s.mess+(s.messAge>=2?' · overdue':''))].join('')+'</div>'+
+   buttons([btn('feed','Feed'),btn('rest','Rest'),btn('clean',s.mess?'Clean '+s.mess:'Clean'),btn('bond','Sit together'),btn('evolve','Evolve','class="gold" '+(evolveReady()?'':'disabled'))])+
+   '<p class="small">'+(s.stage===3?'Mature form. You can keep raising and competing with this partner.':'Growth '+Math.min(s.xp,s.stage===1?5:7)+'/'+(s.stage===1?5:7)+' · '+(s.xp?lead:'No influence yet')+(pred?' · '+pred:''))+'</p>';
+  for(const id of ['feed','rest','clean','bond'])$(id).onclick=()=>care(id);$('evolve').onclick=evolve;
+ }else if(screen==='train'){
+  let credits='<div class="metrics">'+styles.map((l,i)=>metric(l,s.trained[i])).join('')+'</div>';
+  if(!mini){
+   view.innerHTML='<h2>Training grounds</h2>'+credits+buttons(drills.map((l,i)=>btn('drill-'+i,l)))+'<p class="small">Root: catch a pulse. Spark: match wind steps. Drift: repeat lantern notes. Better scores raise more skill.</p>';
+   drills.forEach((_,i)=>$('drill-'+i).onclick=()=>startDrill(i));
+  }else{
+   const m=mini;
+   let inside=m.i===0?'<div class="ticket small">Marker in the bright band? Press Stop. '+(m.index+1)+'/3</div>'+buttons([btn('mini-0','Stop','class="gold"')]):m.i===2&&m.phase==='show'?'<div class="ticket">Remember: '+m.seq.map(x=>['LEFT','UP','RIGHT'][x]).join(' · ')+'</div>'+buttons([btn('remember','I’m ready','class="gold"')]):'<div class="ticket">'+(m.i===1?'Cue: '+['LEFT','UP','RIGHT'][m.seq[m.index]]:'Repeat note '+(m.index+1))+' · '+(m.index+1)+'/'+m.seq.length+'</div><div class="targets">'+['Left','Up','Right'].map((x,i)=>btn('mini-'+i,x,m.i===1&&m.seq[m.index]===i?'class="hot"':'')).join('')+'</div>';
+   view.innerHTML='<h2>'+drills[m.i]+'</h2><output>'+m.score+' matched</output>'+inside+'<p>'+btn('cancel-drill','End drill')+'</p>';
+   for(let i=0;i<3;i++)if($('mini-'+i))$('mini-'+i).onclick=()=>miniKey(i);
+   if($('remember'))$('remember').onclick=()=>{mini.phase='play';render();};
+   $('cancel-drill').onclick=()=>{mini=null;say('Drill ended. No progress or time spent.');};
+  }
+ }else if(screen==='roam'){
+  const w=s.event===null?null:events[s.event];
+  view.innerHTML='<h2>Brackenwire map</h2>'+(w?'<div class="ticket"><b class="evnote">'+safe(w[0])+'</b><p>'+safe(w[1])+'</p></div>'+buttons([btn('event-0',w[2]),btn('event-1',w[3])]):buttons(trip.map((t,i)=>btn('roam-'+i,t,s.energy<12||s.food<16?'disabled':''))))+'<p class="small">'+s.stamp.length+'/6 places explored · '+s.history.length+'/24 encounters recorded. '+(!w&&s.energy<12?'Rest first.':'')+'</p>';
+  if(w){$('event-0').onclick=()=>chooseEvent(0);$('event-1').onclick=()=>chooseEvent(1);}
+  else trip.forEach((_,i)=>$('roam-'+i).onclick=()=>roam(i));
+ }else if(screen==='cup'){
+  const c=s.match, can=dayOf()===30&&s.entered!==month()&&s.stage>=2;
+  view.innerHTML='<h2>Monthly Tide Cup</h2>'+(c?'<p class="ticket"><b>'+safe(rivals[(c.m-1)%rivals.length][c.r])+'</b> · bout '+(c.r+1)+'/3 · '+c.p+'–'+c.e+'<br>'+safe(c.last)+'</p>'+buttons(moves.map((m,i)=>btn('bout-'+i,m+' · '+s.trained[i])))+'<p class="small">Burst beats Guard; Slip beats Burst; Guard beats Slip. Win two rounds per rival.</p>'+btn('withdraw','Withdraw'):'<p class="ticket">'+(dayOf()===30?(s.entered===month()?'This month’s entry is already on the books.':s.stage<2?'Evolve once before entering.':'The gates are open today.'):(30-dayOf())+' in-game day(s) to the next cup.')+'</p>'+btn('register','Enter the Cup','class="gold" '+(can?'':'disabled'))+'<p class="small">Three rivals. Enters on day 30 of every in-game month. Trust, rest, your form, and drill stats matter.</p>')+'<p class="small">Trophies: '+s.cups.filter(x=>x.gold).length+' · Entries: '+s.cups.length+'</p>';
+  if(c){moves.forEach((_,i)=>$('bout-'+i).onclick=()=>bout(i));$('withdraw').onclick=()=>{s.cups.push({m:c.m,wins:c.stats.filter(Boolean).length,gold:false});s.match=null;say('You withdrew. The next monthly cup will take another entry.');};}
+  else $('register').onclick=register;
+ }else{
+  view.innerHTML='<h2>Field journal</h2><p class="small">'+s.discovered.length+'/19 evolutions and forms recorded (plus the egg).</p><div class="history">'+s.discovered.map(f=>species[f]?'<div>'+safe(species[f][0])+'</div>':'').join('')+s.history.slice(-8).reverse().map(h=>'<div class="small">Day '+h.d+' · '+safe(events[h.i][0])+' / '+safe(events[h.i][2+h.c])+'</div>').join('')+s.archive.map(a=>'<div class="small">Sheltered: '+safe(a.n)+' · '+safe(species[a.form]?.[0]??a.form)+'</div>').join('')+'</div>'+
+  (s.stage===3&&!s.match?'<p>'+btn('lineage','Shelter partner & begin another')+'</p>':'');
+  if($('lineage'))$('lineage').onclick=()=>{if(!confirm('Shelter '+s.n+' and start a fresh egg? The journal keeps every discovery.'))return;s.archive.push({n:s.n,form:s.form,trust:s.trust});s=blank(s);screen='care';say('Your partner has a place in the journal. The new egg taps three times.');};
+ }
+ if(old&&$(old)&&document.activeElement===document.body)$(old).focus({preventScroll:true});
+}
+const low=matchMedia('(prefers-reduced-motion: reduce)');
+const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w|0,h|0);};
+function poly(pts,c,x=0,y=0){g.fillStyle=c;g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(Math.round(x+a),Math.round(y+b)):g.moveTo(Math.round(x+a),Math.round(y+b)));g.closePath();g.fill();}
+function ellipse(x,y,r,h,c){
+ for(let yy=-h;yy<=h;yy++){const dx=Math.floor(r*Math.sqrt(Math.max(0,1-(yy/h)**2)));rect(x-dx,y+yy,dx*2+1,1,c);}
+}
+function mix(a,b,t){const n=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),u=n(a),v=n(b);return '#'+u.map((x,i)=>Math.round(x+(v[i]-x)*t).toString(16).padStart(2,'0')).join('');}
+const px=[
+ ['#182744','#456b85','#84baba','#415975'],['#232340','#84577c','#e5ad9f','#59517d'],['#132540','#367791','#8bd9dc','#356079'],['#272439','#8e666e','#e9bb95','#654a71'],['#1a1f38','#635f8e','#b6bbd8','#504c75'],['#15263b','#32848a','#99d7bd','#426680']
+];
+function partner(x,y,t){
+ const code=s.form,sp=species[code],c=sp[2],dark=mix(c,'#292441',.63),mid=mix(c,'#282843',.28),sh=mix(c,'#fff3cc',.47);
+ const bob=low.matches?0:Math.floor(Math.sin(t/350)*2);y+=bob;
+ ellipse(x,y+33,46,5,'#131e35');
+ if(code==='Egg'){
+  ellipse(x,y+11,22,22,dark);ellipse(x,y+7,20,23,mid);ellipse(x-2,y+3,17,20,c);rect(x-9,y-10,4,10,sh);rect(x-5,y-13,7,4,sh);
+  poly([[1,-7],[6,-3],[0,6],[6,12],[0,21],[2,12],[-2,6],[3,-3]],'#d89584',x,y);return;
+ }
+ const tier=s.stage, fam=code==='Wick'?0:(s.kin>=0?s.kin:sp[1]);
+ const coat=code[0]==='X'?'#6c7fa0':code[0]==='B'?'#ffe7ae':c;
+ if(tier>=2){
+  if(fam===0){poly([[-32,15],[-59,-16],[-51,-32],[-33,-22],[-23,3],[27,8],[38,-22],[57,-31],[62,-14],[37,15]],dark,x,y);poly([[-32,9],[-54,-18],[-46,-26],[-36,-21],[-24,2],[25,4],[39,-18],[56,-26],[54,-13],[37,10]],mid,x,y);}
+  if(fam===1){poly([[-36,3],[-58,7],[-70,33],[-43,24],[-20,19],[36,3],[58,7],[70,33],[43,24],[20,19]],dark,x,y);rect(x-63,y+17,13,4,c);rect(x+50,y+17,13,4,c);}
+  if(fam===2){poly([[25,14],[61,6],[80,-14],[80,10],[55,33],[25,28]],dark,x,y);poly([[25,12],[58,8],[77,-9],[72,9],[53,23],[28,26]],c,x,y);}
+  if(sp[1]===0){poly([[-4,-13],[-30,-33],[-24,-52],[-9,-50],[0,-34],[10,-56],[30,-58],[32,-42],[13,-22]],dark,x,y);poly([[-4,-19],[-25,-36],[-21,-48],[-11,-46],[-3,-34],[9,-51],[25,-54],[28,-43],[11,-23]],coat,x,y);}
+  if(sp[1]===1){poly([[-26,-20],[-38,-43],[-29,-61],[-22,-47],[-25,-40],[-12,-28],[12,-28],[25,-40],[22,-47],[29,-61],[38,-43],[26,-20]],dark,x,y);rect(x-32,y-48,6,5,coat);rect(x+26,y-48,6,5,coat);}
+  if(sp[1]===2){poly([[-52,-33],[-40,-43],[-24,-29],[-11,-11],[12,-11],[30,-28],[44,-41],[55,-35],[50,-16],[31,3],[-34,3],[-49,-13]],dark,x,y);poly([[-47,-31],[-39,-38],[-24,-25],[-16,-10],[18,-10],[32,-25],[43,-37],[50,-33],[45,-17],[28,-1],[-31,-1],[-45,-14]],c,x,y);}
+ }
+ if(tier===3){
+  const mood=code[0]==='X'?'#a9a5c9':code[0]==='B'?'#fff0a5':coat;
+  for(let i=0;i<5;i++){
+   const xx=x-48+24*i,yy=y-39+Math.floor((i-2)**2*4);
+   if(code[0]==='X'){poly([[0,-8],[7,7],[-7,6]],mid,xx,yy);rect(xx,yy+2,3,3,sh);}
+   else if(code[0]==='B'){ellipse(xx,yy,6,3,mood);rect(xx-1,yy-8,3,16,sh);}
+   else if(code[0]===code[1]){rect(xx-4,yy,9,3,mood);rect(xx,yy-4,2,11,sh);}
+   else {poly([[0,-6],[5,0],[0,6],[-5,0]],mood,xx,yy);}
+  }
+ }
+ const w=tier===3?39:tier===2?34:26, h=tier===3?32:tier===2?29:24;
+ if(fam===1&&tier>1){poly([[0,-h-8],[-w,-10],[-w+3,16],[-17,32],[17,32],[w-3,16],[w,-10]],dark,x,y);poly([[0,-h-3],[-w+4,-8],[-w+9,14],[-13,26],[13,26],[w-9,14],[w-4,-8]],c,x,y);}
+ else if(fam===2&&tier>1){poly([[0,-h-3],[-w,-h+11],[-w-6,7],[-w+7,21],[-11,32],[11,32],[w-7,21],[w+6,7],[w,-h+11]],dark,x,y);ellipse(x,y-1,w-2,h-4,c);}
+ else{ellipse(x,y,h+4,h+5,dark);ellipse(x,y-3,w,h,mid);ellipse(x-2,y-7,w-2,h-3,c);}
+ ellipse(x,y+15,Math.round(w*.61),14,sh);
+ const wary=s.grudge>=35||s.trust<31, blink=!low.matches&&Math.floor(t/130)%42===2;
+ for(const j of [-1,1]){
+  const ex=x+j*(tier>1?15:10);
+  rect(ex-3,y-7,7,blink?2:8,'#272943');if(!blink)rect(ex-2,y-6,3,2,'#fff7dc');
+  if(wary)poly([[0,0],[7,2],[7,4],[0,2]],'#473845',ex-4,y-11);
+  rect(ex-5,y+4,6,2,mix(c,'#da8b94',.54));rect(ex-4,y+23,9,8,dark);rect(ex-3,y+23,7,4,mid);
+ }
+ rect(x-3,y+4,6,1,'#5d4458');rect(x-(wary?4:2),y+(wary?3:5),4,1,'#5d4458');
+ if(s.trust>=72&&s.grudge<23&&!low.matches){const h2=Math.floor(t/145)%14;const x2=x+44,y2=y-44-h2;rect(x2-3,y2,3,3,'#ffabc2');rect(x2+1,y2,3,3,'#ffabc2');rect(x2-2,y2+3,5,2,'#ffabc2');rect(x2-1,y2+5,3,1,'#ffabc2');}
+}
+function draw(t){
+ const ci=s.route%6,p=px[ci],b=low.matches?0:t/1000;
+ for(let y=0;y<156;y++)rect(0,y,320,1,mix(p[0],p[1],y/156));
+ const moon=235+ci*5;ellipse(moon,36,17,17,p[2]);ellipse(moon+5,32,13,13,p[0]);
+ for(let i=0;i<56;i++){const x=(i*83+13)%320,y=(i*53+4)%110;rect(x,y,i%9===0?2:1,1,i%5===0?p[2]:mix(p[2],p[0],.6));}
+ for(let j=0;j<3;j++)for(let i=0;i<10;i++){
+  const x=i*36-14+(j%2)*13, y=85+j*10+(i*17+j*8)%21;
+  poly([[0,48],[8,14],[16,0],[24,18],[36,42],[36,52],[0,52]],mix(p[3],p[0],.20*j),x,y-17);
+  if(j===0&&i%2===0){rect(x+15,y-19,2,15,p[2]);rect(x+12,y-16,9,1,p[2]);}
+ }
+ for(let y=109;y<156;y++)rect(0,y,320,1,mix(p[1],p[0],(y-109)/55));
+ for(let i=0;i<27;i++){const x=((i*131+Math.floor(b*(3+i%4)))%335)-8,y=110+(i*27)%43;rect(x,y,5+i%9,1,mix(p[2],p[1],.5));}
+ ellipse(159,133,97,15,'#152c42');ellipse(160,129,96,12,p[3]);ellipse(160,124,91,10,mix(p[2],p[3],.58));
+ for(let i=0;i<s.mess;i++){const x=105+16*i,y=131+(i%2)*5;rect(x-3,y,7,3,'#846c65');rect(x-1,y-3,4,4,'#b39678');}
+ partner(161,88,t);
+ if(sparkAnim&&t-sparkAnim<950){const z=Math.min(1,(t-sparkAnim)/800);for(let i=0;i<21;i++){const a=i*2.399;let x=161+Math.cos(a)*(40+z*54),y=83+Math.sin(a)*(17+z*47);rect(x,y,2+(i%2),2+(i%2),'#fff2b6');}}
+ if(mini?.i===0){
+  const pos=markPos(t),goal=mini.index%2?32:66;
+  rect(52,136,215,10,'#161e31');rect(54+(goal-14)*2.1,137,58,8,'#a3dbb9');rect(54+pos*2.1,134,3,13,'#ffce81');
+ }
+ if(s.match){rect(4,4,312,16,'#172137');g.font='bold 9px monospace';g.fillStyle='#ffd896';g.fillText('TIDE CUP  •  BOUT '+(s.match.r+1)+'  •  '+s.match.p+'–'+s.match.e,10,15);}
+ else if(s.event!==null){rect(253,4,63,14,'#172137');g.font='bold 9px monospace';g.fillStyle='#ffd896';g.fillText('NEW EVENT',257,14);}
+ requestAnimationFrame(draw);
+}
+for(const m of modes)$('tab-'+m).onclick=()=>openMode(m);
+$('prev').onclick=()=>{if(s.stage)openMode(modes[(modes.indexOf(screen)+1)%modes.length]);};
+$('nap').onclick=next;
+$('sound').onclick=()=>{s.sound=!s.sound;ping(399);store();$('sound').textContent='Sound '+(s.sound?'on':'off');$('sound').setAttribute('aria-pressed',s.sound);};
+document.addEventListener('keydown',e=>{if(!mini||e.repeat||e.ctrlKey||e.metaKey)return;if(mini.i===0&&e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();miniKey(0);}else if(mini.i!==0&&['ArrowLeft','ArrowUp','ArrowRight'].includes(e.key)){e.preventDefault();miniKey(['ArrowLeft','ArrowUp','ArrowRight'].indexOf(e.key));}});
+render();requestAnimationFrame(draw);
+</script></body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "lantern-below",
+  "modules": [
+    "web",
+    "browser",
+    "mobile",
+    "offline"
+  ]
+}

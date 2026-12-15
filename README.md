@@ -1,3 +1,12 @@
+# Lantern Pocket · Field Expedition backup
+
+- **[Download the standalone game](game/Lantern-Pocket-Field-Expedition.html)** using GitHub’s **Download raw file** button, then open it in Brave. No ZIP, server, or internet is needed to play.
+- **[Editable project and build instructions](game/README.md)** include browser checks and both earlier editions.
+- This is a backup branch. The starter files and the default branch are preserved; this branch does not deploy Pages.
+
+<details>
+<summary>Original repository starter instructions</summary>
+
 # Project Template
 
 A framework-neutral starting point for a GitHub project. It pairs an editable static site with issue forms, pull request and release checklists, test automation, and a record of what has been verified.
@@ -52,3 +61,5 @@ The deployment workflow uses the repository's configured default branch instead 
 | [GitHub Projects](docs/GITHUB_PROJECTS.md) | Board fields, views, and issue workflow |
 | [Release checklist](.github/RELEASE_CHECKLIST.md) | Checks before and after publication |
 | [MIT license](LICENSE) | License and copyright notice |
+
+</details>
