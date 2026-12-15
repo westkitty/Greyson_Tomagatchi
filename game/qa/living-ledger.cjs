@@ -1,0 +1,77 @@
+const {chromium}=require('playwright-core');
+const A=require('node:assert/strict');
+const {resolve}=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {join}=require('node:path');
+const {tmpdir}=require('node:os');
+const {mkdtempSync,copyFileSync,rmSync}=require('node:fs');
+const standalone=resolve(process.env.BUILD_FILE||'Lantern-Pocket-Living-Ledger.html');
+(async()=>{
+ const isolated=mkdtempSync(join(tmpdir(),'living-ledger-alone-'));
+ copyFileSync(standalone,join(isolated,'index.html'));
+ const url=pathToFileURL(join(isolated,'index.html')).href;
+ const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/tmp/chromium'});
+ try{
+  const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:1,offline:true});
+  const p=await ctx.newPage(),bad=[],errors=[];
+  p.on('request',r=>{if(/^https?:/.test(r.url()))bad.push(r.url());});
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(url);
+  await p.locator('#egg-1').click();
+  await p.locator('#pet-name').fill('Miso');
+  await p.locator('#hatch').click();
+  A.match(await p.locator('#screen-name').innerText(),/Miso/);
+  await p.locator('#greet').focus();await p.keyboard.press('Enter');
+  A.match(await p.locator('#note').innerText(),/Miso/);
+  const first=await p.locator('#note').innerText();
+  A.equal(await p.evaluate(()=>active().bond.points),1);
+  await p.waitForTimeout(475);
+  await p.locator('#field').tap({position:{x:65,y:76}});
+  A.notEqual(await p.locator('#note').innerText(),first);
+  A.equal(await p.evaluate(()=>active().bond.points),1,'repeat greetings are not currency');
+  const calm=await p.locator('#field').evaluate(c=>c.toDataURL());
+  await p.waitForTimeout(185);
+  A.equal(await p.locator('#field').evaluate(c=>c.toDataURL()),calm,'reduce-motion scene stays still');
+  await p.locator('#tab-Satchel').tap();await p.locator('#use-ration').tap();
+  A.equal(await p.evaluate(()=>L.stock(s,'ration')),1);
+  A.equal(await p.evaluate(()=>active().food),100);
+  A.equal(await p.locator('#use-ration').isDisabled(),true,'full stat does not waste an item');
+  await p.locator('#tab-Map').tap();await p.locator('#travel').tap();
+  A.equal(await p.evaluate(()=>s.cacheDays.length),1,'route cache earned');
+  await p.locator('#event-0').tap();
+  A.equal(await p.evaluate(()=>s.pending),null);
+  A.ok(await p.evaluate(()=>L.stock(s,'ribbon')>0));
+  const seed=await p.evaluate(()=>s.seed);
+  const checks=await p.evaluate(()=>{
+   const E=(x,v)=>{if(!x)throw Error(v);};
+   const before=L.stock(s,'battery');L.gain(s,'battery',500);E(L.stock(s,'battery')===9,'cap');
+   E(before<=9&&L.spend(s,'battery')&&L.stock(s,'battery')===8,'consumable');
+   const c=active();c.bond={points:9,seen:[],day:0,moments:[]};
+   const r=L.bond(s,c,'unique A','Crossed the Glass Choir.');
+   E(r.up&&r.level===2,'bond milestone');
+   E(routeCost(0,c,places[0][3])===7,'bond changes a later decision');
+   E(L.bond(s,c,'unique A','No duplicate.').gained===0,'reward repeated');
+   const old={...s};delete old.pack;delete old.relics;delete old.fieldLog;delete old.cacheDays;delete old.earned;
+   localStorage.setItem(SK,JSON.stringify(old));
+   return {bond:r.level,routeCost:routeCost(0,c,places[0][3]),cap:9};
+  });
+  await p.reload();
+  A.equal(await p.evaluate(()=>s.seed),seed);
+  A.equal(await p.evaluate(()=>active().nick),'Miso');
+  A.equal(await p.evaluate(()=>L.stock(s,'ration')),0,'prior v3 save stays valid with no phantom supplies');
+  for(const tab of ['Home','Map','Lab','Board','Cup','Journal','Satchel']){
+   await p.locator('#tab-'+tab).tap();
+   A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile overflow '+tab);
+  }
+  A.deepEqual(bad,[]);
+  A.deepEqual(errors,[]);
+  await ctx.close();
+  const moving=await b.newPage({viewport:{width:1200,height:830},reducedMotion:'no-preference'});
+  await moving.goto(url);await moving.locator('#hatch').click();
+  const x=await moving.locator('#field').evaluate(c=>c.toDataURL());
+  await moving.waitForTimeout(195);
+  A.notEqual(await moving.locator('#field').evaluate(c=>c.toDataURL()),x,'normal mode animates actual canvas');
+  await moving.locator('#greet').click();A.match(await moving.locator('#note').innerText(),/Bristle/);
+  console.log(JSON.stringify({offlineSingleFile:true,requests:bad.length,errors:errors.length,economy:checks,viewport:390,sevenModes:true,reducedMotion:true,animatedCanvas:true,legacySave:true}));
+ }finally{await b.close();rmSync(isolated,{recursive:true,force:true});}
+})().catch(e=>{console.error(e);process.exitCode=1});

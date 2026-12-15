@@ -28,8 +28,20 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Stage public files
         run: |
+          set -euo pipefail
+          cp game/Lantern-Pocket-Night-Watch.html "$RUNNER_TEMP/night-watch.expected.html"
+          python3 game/tools/single-file.py
+          cmp "$RUNNER_TEMP/night-watch.expected.html" game/Lantern-Pocket-Night-Watch.html
           mkdir -p dist-pages
-          install -m 0644 index.html styles.css app.js .nojekyll dist-pages/
+          install -m 0644 game/Lantern-Pocket-Night-Watch.html dist-pages/index.html
+          install -m 0644 .nojekyll dist-pages/
+          python3 - <<'PYCODE'
+          import hashlib, json, os
+          from pathlib import Path
+          out = Path("dist-pages")
+          proof = {"commit": os.environ["GITHUB_SHA"], "edition": "Night Watch", "sha256": hashlib.sha256((out / "index.html").read_bytes()).hexdigest()}
+          (out / "version.json").write_text(json.dumps(proof, sort_keys=True) + "\n")
+          PYCODE
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-pages

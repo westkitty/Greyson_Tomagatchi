@@ -1,8 +1,12 @@
-# Lantern Pocket · Field Expedition backup
+# Lantern Pocket: Night Watch
 
-- **[Download the standalone game](game/Lantern-Pocket-Field-Expedition.html)** using GitHub’s **Download raw file** button, then open it in Brave. No ZIP, server, or internet is needed to play.
-- **[Editable project and build instructions](game/README.md)** include browser checks and both earlier editions.
-- This is a backup branch. The starter files and the default branch are preserved; this branch does not deploy Pages.
+**[Play Night Watch on GitHub Pages](https://westkitty.github.io/Greyson_Tomagatchi/)**
+
+Raise a companion in Brackenwire. In the Journal, visit the Night Watch and turn something you did together into a constellation.
+
+- [Download the single-file Night Watch build](game/Lantern-Pocket-Night-Watch.html) using GitHub’s **Download raw file** button, then open it in Brave. No ZIP or internet is required after download.
+- [Editable game and testing instructions](game/README.md).
+- The original Field Expedition backup branch is preserved. The Pages workflow publishes only the verified Night Watch HTML and its revision metadata.
 
 <details>
 <summary>Original repository starter instructions</summary>

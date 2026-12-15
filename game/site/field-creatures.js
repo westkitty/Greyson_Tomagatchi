@@ -302,9 +302,14 @@
     const moving=pose==="attack"||pose==="train"||pose==="play";
     const step=moving?8:3.1, loop=t*step;
     const pulse=.5+.5*Math.sin(loop);
+    const elapsed=Math.max(0,opt.elapsed??9999), phase=Math.min(1,elapsed/880);
+    const weight=reduced?0:Math.sin(Math.PI*phase), settle=reduced?0:Math.sin(phase*Math.PI*3)*(1-phase);
+    const tilt=reduced?0:Math.sin(t*(1.45+k*.28)+k*.6);
+    const curious=pose==="greet"||pose==="shy", joy=pose==="gift"||pose==="evolve", content=pose==="bond";
+    const stretch=curious?(pose==="shy"?-.11:.17)*weight:joy?.16*weight:content?.065*weight:pose==="feed"?-.10*weight:pose==="clean"?.10*weight:0;
     const isFlying=k===1||k===5;
     const state={pose,mood:opt.mood||"neutral",moving:moving&&!reduced,sleep,reduced,
-      head:reduced?0:pose==="feed"?Math.round(2+pulse*2):pose==="attack"?6:pose==="hurt"?-3:0};
+      head:reduced?0:pose==="feed"?Math.round(2+pulse*2):pose==="attack"?6:pose==="hurt"?-3:curious?Math.round(weight*(pose==="shy"?3:-4)):j>0?Math.round(tilt*.7):0};
     const scale = Number.isFinite(+opt.scale) ? Math.max(.08,+opt.scale):1;
     const targetX=Number.isFinite(+opt.x)? +opt.x:240,targetY=Number.isFinite(+opt.y)? +opt.y:180;
     const stageScale=[1,.61,.82,1.06][j];
@@ -319,7 +324,10 @@
     g.globalAlpha=.32;lozenge(0,2,j===0?19:isFlying?29:34,3,black);
     g.globalAlpha=.3;lozenge(0,1,j===0?14:22,2,black);
     g.globalAlpha=1;
-    g.translate(sway,bob-float);
+    g.translate(sway+Math.round(curious?(pose==="shy"?-4:5)*weight:0),
+      bob-float+Math.round(joy?-11*weight+settle*2:content?-5*weight:pose==='clean'?-4*weight:0));
+    if(j>0&&stretch)g.scale(1-stretch*.68,1+stretch);
+    if(j>0&&curious&&!reduced)g.rotate((pose==="shy"?-.10:.08)*weight);
     if(sleep&&j>0){g.scale(1,.70);}
     if(j===0)egg(t,p,state,k);else {growth(k,t,p,j);silhouettes[k](t,p,state);}
     if(j>=2&&b>0&&!sleep){

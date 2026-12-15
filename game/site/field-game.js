@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), P=$('panel'), cv=$('field'), ctx=cv.getContext('2d'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const SK='lantern-expedition-v3', modeNames=['Home','Map','Lab','Board','Cup','Journal'];
+const SK='lantern-expedition-v3', modeNames=['Home','Map','Lab','Board','Cup','Journal','Satchel'],L=window.FieldLedger,N=window.FieldNight;
 const eggs=[
  ['Bristle','Cloud lynx','Static','Wind','Bold','Hates being carried. Will confront a thunderhead for you.','Bristlekit','Arc Prowler','Stormmane','Flashgorge','Skybreaker'],
  ['Veil','Copper moth','Light','Static','Shy','Hides behind its own wings, then makes an entrance anyway.','Veilgrub','Signal Silker','Dawnloom','Coilmoth','Halo Atlas'],
@@ -56,11 +56,11 @@ const species=(c)=>{const f=eggs[c.family];if(c.stage===1)return f[6];if(c.stage
 const elements=c=>[eggs[c.family][2],...(c.stage>=2?[eggs[c.family][3]]:[])];
 const stateMood=c=>c.grudge>=32?'Resentful':c.trust>=77?'Attached':c.trust<34?'Wary':c.joy<32?'Low':eggs[c.family][4];
 function pet(f,n){return {family:f,nick:n,stage:1,branch:0,trust:50,grudge:0,joy:62,food:78,energy:83,mess:0,age:0,stats:[1,1,1],aff:[0,0,0],last:0,xp:0,mem:[]};}
-function blank(){return {v:3,day:1,bell:0,team:[],active:0,preview:0,loc:0,visited:[],mastered:[],events:[],pending:null,alerts:[],sound:false,weekState:{},cup:null,cups:[],eggsUnlocked:1,forms:[],marks:0,trace:[],legacy:null,seed:47,run:1,summaries:[]};}
+function blank(){return {v:3,day:1,bell:0,team:[],active:0,preview:0,loc:0,visited:[],mastered:[],events:[],pending:null,alerts:[],sound:false,weekState:{},cup:null,cups:[],eggsUnlocked:1,forms:[],marks:0,trace:[],legacy:null,seed:47,run:1,summaries:[],pack:{},relics:[],cacheDays:[],fieldLog:[],earned:0};}
 let s=blank(),saveOK=true;
 try{const o=JSON.parse(localStorage.getItem(SK));if(o?.v===3&&Array.isArray(o.team)&&Array.isArray(o.forms)&&Number.isFinite(o.day))s=o;else{const p=JSON.parse(localStorage.getItem('lantern-pocket-v2'));if(p?.n)s.legacy={name:String(p.n).slice(0,20),form:String(p.form).slice(0,8)};}}catch{saveOK=false;}
-s.run??=1;s.summaries??=[];
-let endQueued=false;
+s.run??=1;s.summaries??=[];L.ensure(s);N.ensure(s);
+let endQueued=false, watchPick=null, watchReveal=-Infinity;
 let m=s.cup?'Cup':'Home', game=null, note=s.team.length?'The tide map is up. Pick a trail, or check on your crew.':'Choose an egg. Shape and element don’t always agree here.';
 let pose='idle',actionAt=0,activeNode=0,crewFX=null,outcomeFX=null;
 const active=()=>s.team[s.active], count=(a)=>a.length, week=()=>Math.floor((s.day-1)/7)+1, month=()=>Math.floor((s.day-1)/30)+1, date=()=>((s.day-1)%30)+1;
@@ -81,7 +81,7 @@ function hatch(){
  const f=s.preview;
  if(s.team.some(c=>c.family===f)){say('This lineage already shares the nest. Choose another egg.');return;}
  const n=$('pet-name')?.value.trim().slice(0,19)||eggs[f][0];
- const c=pet(f,n);s.hatchTray=false;s.team.push(c);s.active=s.team.length-1;rememberForm(c);trace(n+' hatched on day '+s.day);ping(488);
+ const c=pet(f,n);if(!s.team.length){L.gain(s,'ration',2);L.gain(s,'battery');}s.hatchTray=false;s.team.push(c);s.active=s.team.length-1;rememberForm(c);trace(n+' hatched on day '+s.day);ping(488);
  say(n+' breaks the shell and tests the world with '+['both paws','one antenna','a glassy toe','a folded petal','a stubborn snout','the tip of a wing'][f]+'.','evolve');
 }
 function grow(){
@@ -114,10 +114,47 @@ function next(){
 function care(k){
  const c=active();if(!c||game||s.cup)return;
  const style=eggs[c.family];const foodText=['cracks the shell loudly on purpose.','hides a piece under its wing.','returns the pits to an empty dish.','sorts the pieces by color before eating.','savors each bite and refuses to hurry.','holds the berry up to the light before eating.'][c.family];
- if(k==='Feed'){if(c.food>83){say('They refuse a second serving.');return;}c.food=cut(c.food+37);c.joy=cut(c.joy+4);mood(c,2);say(choiceName(c)+' '+foodText,'feed');}
- if(k==='Rest'){c.energy=cut(c.energy+45);say(choiceName(c)+' tucks itself against the warm battery hatch.','sleep');}
- if(k==='Clean'){if(!c.mess){say('This nest is already clean.');return;}c.mess=0;c.age=0;mood(c,9);c.joy=cut(c.joy+9);remember(c,'You cleaned its nest.');s.marks++;say('Clean nest. Trust rises; grudge eases.','clean');}
- if(k==='Bond'){if(c.age>=3||c.food<15){say('They won’t settle. Tend to the basics first.');return;}const response=['pushes against your elbow and pretends it didn’t.','waits for your hand to stop moving, then climbs on.','returns a pebble it’s been keeping for you.','offers its favorite petal without looking at you.','moves one inch closer. That’s a lot, coming from them.','brings something shiny and wants to know what you think.'][c.family];mood(c,7+(c.family===1||c.family===4?2:0));c.joy=cut(c.joy+8);remember(c,response);dayTick();say(choiceName(c)+' '+response,'play');}
+ if(k==='Feed'){if(c.food>83){say('They refuse a second serving.');return;}c.food=cut(c.food+37);c.joy=cut(c.joy+4);mood(c,2);say(choiceName(c)+' '+foodText+bondMoment(c,'feed','You brought food when it was hungry.'),'feed');}
+ if(k==='Rest'){const was=c.energy, aid=was<100&&N.spend(s,'hearth');c.energy=cut(c.energy+45+(aid?18:0));if(aid)c.joy=cut(c.joy+8);
+  say(choiceName(c)+' tucks itself against the warm battery hatch.'+(was<70?bondMoment(c,'rest','You stopped to rest before pushing on.') : '')+(aid?' Hearthlight warms the nest.':''),'sleep');}
+ if(k==='Clean'){if(!c.mess){say('This nest is already clean.');return;}c.mess=0;c.age=0;mood(c,9);c.joy=cut(c.joy+9);remember(c,'You cleaned its nest.');s.marks++;say('Clean nest. Trust rises; grudge eases.'+bondMoment(c,'care','You took care of the nest.'),'clean');}
+ if(k==='Bond'){if(c.age>=3||c.food<15){say('They won’t settle. Tend to the basics first.');return;}const response=['pushes against your elbow and pretends it didn’t.','waits for your hand to stop moving, then climbs on.','returns a pebble it’s been keeping for you.','offers its favorite petal without looking at you.','moves one inch closer. That’s a lot, coming from them.','brings something shiny and wants to know what you think.'][c.family];mood(c,7+(c.family===1||c.family===4?2:0));c.joy=cut(c.joy+8);remember(c,response);const bondText=bondMoment(c,'sit','You made time to sit together.');dayTick();say(choiceName(c)+' '+response+bondText,'bond');}
+}
+const gestures=[
+ ['taps one paw against the window.','backs up and pounces on your shadow.','pushes its forehead into your hand.'],
+ ['flicks an antenna toward you.','draws a little spiral with its wings.','lands so softly you barely feel it.'],
+ ['blows you two uneven bubbles.','pushes a pebble toward your finger.','tucks its gills and settles nearby.'],
+ ['waves a leaf like a tiny flag.','opens one petal, then another.','puts its favorite petal against the glass.'],
+ ['peers out from one side of its shell.','leans just far enough to touch your shadow.','drops its nose onto your waiting palm.'],
+ ['traces a sunbeam around your finger.','turns and shows you its bright side.','floats beside you until you both go still.']
+];
+let gestureCount=0, greetedAt=-Infinity, trainingPick=0;
+function greet(){
+ const c=active(), now=performance.now();if(m!=='Home'||!c||s.hatchTray||game||s.cup||now-greetedAt<450)return;
+ greetedAt=now;const shy=c.grudge>=32||c.trust<34||c.food<15;
+ const k=(gestureCount++ + c.family+s.day)%3;
+ const msg=shy?'watches from a step back. Give it room.':gestures[c.family][c.trust>=77?k:Math.min(k,1)];
+ say(choiceName(c)+' '+msg+(shy?'':bondMoment(c,'hello','Came to the window to say hello.')),shy?'shy':k===2?'bond':'greet');
+}
+function bondMoment(c,key,description){
+ const b=L.bond(s,c,key,description);
+ if(!b.up)return '';
+ const title=L.ranks[b.level];
+ remember(c,'Became '+title.toLowerCase()+'.');
+ L.log(s,'Day '+s.day+' · '+choiceName(c)+' became '+title.toLowerCase()+'.');
+ return ' Bond milestone: '+title+'.'+award(['','ribbon','battery','seal'][b.level]);
+}
+function award(k,n=1){
+ const given=L.gain(s,k,n);
+ if(given)L.log(s,'Day '+s.day+' · Found '+L.items[k][0]+' ×'+given+'.');
+ return given?' Satchel +'+given+' '+L.items[k][0]+'.':' Satchel is full for '+L.items[k][0]+'.';
+}
+const weatherDrop={Clear:'ration',Rain:'dew',Static:'battery',Fog:'prism',Aurora:'ribbon'};
+function routeCache(r,w,stage){
+ L.ensure(s);const d=s.day;
+ s.cacheDays=s.cacheDays.filter(x=>x.d>=d-1);
+ if(s.cacheDays.some(x=>x.d===d&&x.r===r)||s.cacheDays.filter(x=>x.d===d).length>=2)return '';
+ s.cacheDays.push({d,r});return award(w===places[r][3]?weatherDrop[w]:['ration','battery','dew','prism'][(r+d+stage)%4]);
 }
 function available(i){return i<3||s.visited.length>=i-2;}
 function totalElements(){return new Set(s.team.flatMap(elements));}
@@ -127,15 +164,16 @@ const pairs=[
  ['Wind','Root','Canopy Pact','One scouts a route while one grows an anchor.']
 ];
 function pairList(){return pairs.filter(([a,b])=>s.team.some((c,i)=>elements(c).includes(a)&&s.team.some((d,j)=>i!==j&&elements(d).includes(b))));}
-function routeText(i){const p=places[i];return p[5]+' '+(wx()===p[3]?'Prime conditions.':wx(s.day+1)===p[3]?'Prime weather tomorrow.':'Prime in '+p[3]+'.');}
+function routeCost(i,c=active(),w=wx()){return (w===places[i][3]?9:13)-(L.bondRank(c)>=2?2:0)-(s.nightAid==='trail'?4:0);}
+function routeText(i){const p=places[i];return p[5]+' · '+routeCost(i)+' energy'+(L.bondRank(active())>=2?' (crew rhythm saves 2)':'')+'. '+(wx()===p[3]?'Prime conditions.':wx(s.day+1)===p[3]?'Prime weather tomorrow.':'Prime in '+p[3]+'.');}
 function expedition(i){
  const c=active();if(!c||game||!available(i))return;
  if(s.pending){say('Resolve the current encounter before setting out again.');return;}
- const surge=wx()===places[i][3], cost=surge?9:13;
+ const surge=wx()===places[i][3], cost=routeCost(i,c);
  if(c.energy<cost||c.food<14){say('Rest or feed before leaving.');return;}
  if(i>=9&&!totalElements().has(places[i][4])&&s.team.length<3){say('Deep expedition: bring '+places[i][4]+' or a full three-partner crew.');return;}
  s.loc=i;s.visited=s.visited.includes(i)?s.visited:[...s.visited,i];
- c.energy-=cost;c.food=cut(c.food-8);c.joy=cut(c.joy+(surge?12:5));mark(c,i%3,1);
+ const wayfinder=N.spend(s,'trail');c.energy-=cost;c.food=cut(c.food-8);c.joy=cut(c.joy+(surge?12:5));mark(c,i%3,1);
  const activeWeather=wx(), base=i*2, first=s.events.some(x=>x.i===base), second=s.events.some(x=>x.i===base+1);
  if(!first)s.pending={i:base,weather:activeWeather};
  else if(!second&&(surge||pairList().length||c.stage>=2))s.pending={i:base+1,weather:activeWeather};
@@ -148,14 +186,17 @@ function expedition(i){
  } else if(s.team.length===3&&s.day%3===2&&!s.alerts.some(a=>a.d===s.day)){
   s.alerts.push({d:s.day,k:'Three Lights'});crewFX={id:'Three Lights',t:performance.now()};s.team.forEach(p=>{p.energy=cut(p.energy+8);remember(p,'Shared a Three Lights lookout.');});s.marks+=2;note='Three Lights: your third partner spots a safe return path. The crew regains energy.';
  } else note='You reached '+places[i][0]+'.'+(s.pending?' An encounter has opened.':' The local challenge is ready.');
+ if(wayfinder)note+=' Wayfinder opens a shorter trail.';
+ note+=routeCache(i,activeWeather,c.stage)+bondMoment(c,'travel','You explored '+places[i][0]+' together.');
  dayTick();ping(366+i*9);say(note,'play');
 }
 function respond(i){
  if(!s.pending)return;const {i:j,weather}=s.pending,c=active(), r=j>>1, f=places[r], good=weather===f[3], synergy=pairList().length>0;
  if(i===0){mood(c,6+(synergy?2:0));c.energy=cut(c.energy-(good?1:5));s.marks+=1;if(good)c.joy=cut(c.joy+10);}
  else{mark(c,(r+1)%3,good?3:1);c.joy=cut(c.joy+(good?8:-2));s.marks+=good?2:1;}
- const outcome=events[j][2+i]+'. '+(i===0?'Stayed and helped. Trust rose.':'Investigated. Training improved.')+(good?' The '+weather.toLowerCase()+' opened an extra reward.':i===1?' The weather limited the yield.':'')+(synergy&&i===0?' Your crew’s affinity helped.':'');
- outcomeFX={i:j,t:performance.now(),weather};s.events.push({i:j,c:i,d:s.day,w:weather});s.pending=null;remember(c,events[j][0]+': '+outcome);trace(events[j][0]+' · '+events[j][2+i]);ping(i?510:440);say(outcome,'play');
+ const found=!s.events.some(x=>x.i===j)?award(i===0?'ribbon':weatherDrop[weather]||'battery',good?2:1):'';
+ const outcome=events[j][2+i]+'. '+(i===0?'Stayed and helped. Trust rose.':'Investigated. Training improved.')+(good?' The '+weather.toLowerCase()+' opened an extra reward.':i===1?' The weather limited the yield.':'')+(synergy&&i===0?' Your crew’s affinity helped.':'')+found;
+ outcomeFX={i:j,t:performance.now(),weather,choice:i};s.events.push({i:j,c:i,d:s.day,w:weather,partner:s.active});s.pending=null;const bondText=bondMoment(c,'encounter','You faced '+events[j][0]+' together.');remember(c,events[j][0]+': '+outcome);trace(events[j][0]+' · '+events[j][2+i]);ping(i?510:440);say(outcome+bondText,'play');
 }
 const fieldRule={
  sensor:['Tap the hollow nest, not the active ones.','sequence'],memory:['Read the chord, then repeat it from memory.','memory'],
@@ -188,13 +229,14 @@ function done(success){
  if(!game)return;const k=game,c=active(),lab=k.kind==='Lab';game=null;
  c.energy=cut(c.energy-11);c.food=cut(c.food-6);
  if(success){
-  const i=lab?[0,1,2,1,0,2][k.i]:k.i%3;
+  const i=lab?[0,1,2,1,0,2][k.i]:k.i%3;let payoff='';
   const preference=[1,2,0,0,1,2][c.family];
-  const gain=(lab?Math.min(4,k.level+1):wx()===places[k.i][3]?4:2)+(i===preference?1:0);mark(c,i,gain);mood(c,2);c.joy=cut(c.joy+10);
-  if(!lab&&!s.mastered.includes(k.i)){s.mastered.push(k.i);s.marks+=2;trace('Mastered '+places[k.i][1]);if(s.mastered.length===12){crewFX={id:'Three Lights',t:performance.now()};trace('Opened the Aurora Crown: all 12 challenges cleared.');}}
+  const resolve=N.spend(s,'brave'), gain=(lab?Math.min(4,k.level+1):wx()===places[k.i][3]?4:2)+(i===preference?1:0)+(resolve?2:0);if(resolve)payoff+=' Bright Resolve adds 2.';mark(c,i,gain);mood(c,2);c.joy=cut(c.joy+10);
+  if(!lab&&!s.mastered.includes(k.i)){s.mastered.push(k.i);s.marks+=2;if(L.relic(s,k.i)){payoff=' Relic: '+L.relics[k.i]+'.';L.log(s,'Earned the '+L.relics[k.i]+'.');}payoff+=award('seal');trace('Mastered '+places[k.i][1]);if(s.mastered.length===12){crewFX={id:'Three Lights',t:performance.now()};trace('Opened the Aurora Crown: all 12 challenges cleared.');}}
   s.marks++;if(s.mastered.length>=3||s.cups.some(c=>c.gold))s.eggsUnlocked=Math.max(s.eggsUnlocked,2);
   if(s.mastered.length>=8&&Object.values(s.weekState).some(q=>q.claims?.length))s.eggsUnlocked=3;
-  dayTick();ping(615);say('Clear! '+talent[i]+' +'+gain+'.'+(ready(c)?' Evolution is ready.':'')+(!lab&&s.mastered.length===12?' The Aurora Crown is open; start a new weather seed from the journal whenever you’re ready.':''),'play');
+  payoff+=bondMoment(c,'training','Together you cleared '+(lab?drills[k.i][0]:places[k.i][1])+'.');
+  dayTick();ping(615);say('Clear! '+talent[i]+' +'+gain+'.'+(ready(c)?' Evolution is ready.':'')+(!lab&&s.mastered.length===12?' The Aurora Crown is open; start a new weather seed from the journal whenever you’re ready.':'')+payoff,payoff?'gift':'play');
  }else{c.joy=cut(c.joy-2);dayTick();say('Not cleared. Your partner can try again with what it learned.','hurt');}
 }
 const words=['LEFT','MID','RIGHT'];
@@ -266,7 +308,7 @@ function quest(k){
  if(k===1&&c){mood(c,12);remember(c,'Wore the weekly Trust Ribbon.');}
  if(k===2){s.marks+=2;s.team.forEach(p=>{p.energy=cut(p.energy+18);});}
  if(s.mastered.length>=8)s.eggsUnlocked=3;
- trace('Week '+week()+': '+q[0]);ping(575);say('Bulletin reward claimed: '+q[4]+'.','play');
+ const present=award(['ration','ribbon','seal'][k],2);trace('Week '+week()+': '+q[0]);ping(575);say('Bulletin reward claimed: '+q[4]+'.'+present,'gift');
 }
 function enterCup(){
  if(date()!==30||s.cup||s.cups.some(x=>x.m===month())||!s.team.some(c=>c.stage>=2))return;
@@ -285,7 +327,7 @@ function bout(i){
   if(!cleared||q.stage===2){
    s.cups.push({m:q.month,gold:cleared&&q.stage===2,wins:q.done.filter(Boolean).length});
    if(cleared){s.eggsUnlocked=Math.max(s.eggsUnlocked,2);s.team.forEach(x=>mood(x,6));}
-   s.cup=null;trace(cleared?'Won Tide Cup M'+q.month:'Exited Tide Cup M'+q.month);say(cleared?'Tide Cup champion. Your crew hears its names in the rafters.':'Eliminated; you can enter next month.',cleared?'play':'hurt');return;
+   let prize=cleared?award('seal',2)+award('ribbon',2):'';s.cup=null;trace(cleared?'Won Tide Cup M'+q.month:'Exited Tide Cup M'+q.month);say(cleared?'Tide Cup champion. Your crew hears its names in the rafters.'+prize:'Eliminated; you can enter next month.',cleared?'gift':'hurt');return;
   }
   q.stage++;q.turn=0;q.p=0;q.e=0;note='Next rival steps in.';
  }else note=move[i]+' against '+move[foe]+': '+(win?'won that round.':'lost that round.');
@@ -305,6 +347,53 @@ function bindEgg(){
  $('hatch').onclick=hatch;$('pet-name').onkeydown=e=>{if(e.key==='Enter')hatch();};
  if($('hide-eggs'))$('hide-eggs').onclick=()=>{s.hatchTray=false;render();};
 }
+function giveItem(k){
+ const c=active();if(m!=='Satchel'||!c||game||s.cup||!L.canUse(s,c,k,trainingPick))return;
+ const d=L.items[k], status=d[2];if(!L.spend(s,k))return;
+ if(status==='train')mark(c,trainingPick,d[3]);else if(status==='trust')mood(c,d[3]);else c[status]=cut(c[status]+d[3]);
+ if(k==='ration')c.joy=cut(c.joy+3);
+ remember(c,'Shared '+d[0].toLowerCase()+'.');L.log(s,choiceName(c)+' used '+d[0]+'.');ping(527);
+ say(choiceName(c)+' used '+d[0]+'. '+d[1],k==='ration'?'feed':'gift');
+}
+function showSatchel(c){
+ const full=Object.keys(L.items).map(k=>[k,L.stock(s,k)]).filter(([,n])=>n);
+ P.innerHTML='<span class="panel-eyebrow">Ranger kit / '+full.length+' stocked</span><h2>Satchel</h2><p class="muted">Use supplies on '+esc(choiceName(c))+'. Ordinary supplies cap at nine per kind.</p>'+
+  (full.some(([k])=>k==='seal')?'<label class="training-pick" for="seal-stat">Train <select id="seal-stat">'+talent.map((t,i)=>'<option value="'+i+'" '+(i===trainingPick?'selected':'')+'>'+t+'</option>').join('')+'</select></label>':'')+
+  (full.length?full.map(([k,n])=>'<div class="satchel-row"><div><strong>'+esc(L.items[k][0])+' ×'+n+'</strong><br><span class="muted">'+esc(L.items[k][1])+'</span></div>'+btn('use-'+k,'Use',L.canUse(s,c,k,trainingPick)?'':'disabled')+'</div>').join(''):'<p class="prompt">Empty. Explore the tide trails or check the notice board.</p>')+
+  '<h3>Field relics '+s.relics.length+'/12</h3><div class="relic-grid">'+s.relics.filter(i=>L.relics[i]).map(i=>'<span class="relic-chip">'+esc(L.relics[i])+'</span>').join('')+'</div>';
+ if($('seal-stat'))$('seal-stat').onchange=e=>{trainingPick=Number(e.target.value);showSatchel(c);$('seal-stat').focus();};
+ full.forEach(([k])=>$('use-'+k).onclick=()=>giveItem(k));
+}
+function watchRecord(c){
+ if(!c)return null;
+ N.ensure(s);return [...s.nightSky].reverse().find(x=>x.run===s.run&&x.family===c.family)??null;
+}
+function watchChoices(c){return N.signals(s,c);}
+function openWatch(){
+ if(!active()||game||s.cup)return;watchPick=null;watchReveal=-Infinity;endQueued=false;m='Watch';
+ say('The water goes still. Pick a memory worth keeping.');
+}
+function revealWatch(){
+ const c=active();if(m!=='Watch'||!c||!watchPick||game||s.cup)return;
+ const item=N.seal(s,c,watchPick,week(),wx(),choiceName(c));if(!item)return;
+ watchReveal=performance.now();watchPick=null;
+ L.log(s,'Night Watch · '+item.name+' lit '+N.types[item.key].name+'.');
+ ping(523);ping(659);ping(784);
+ say(choiceName(c)+' lifts the lantern. '+N.types[item.key].name+' remembers. '+N.types[item.key].effect,'gift');
+}
+function showWatch(c){
+ const choices=watchChoices(c), item=watchRecord(c), chosen=choices.find(x=>x.key===watchPick), pending=s.nightAid;
+ P.innerHTML='<span class="panel-eyebrow">Twilight interlude / Week '+week()+'</span><h2>The Night Watch</h2>'+
+ '<p class="watch-story">'+esc(choiceName(c))+' presses a little story into the lantern glass. What should the sky remember?</p>'+
+ (pending?'<p class="watch-aid"><b>'+esc(N.types[pending].name)+' is ready.</b> '+esc(N.types[pending].effect)+'</p>':'')+
+ (s.nightUsed[week()]?'<p class="muted">This week’s light has been lit. You can still revisit it.</p>':'')+
+ (choices.length?'<div class="watch-moments">'+choices.map(x=>'<button id="star-'+x.key+'" type="button" aria-pressed="'+(x.key===watchPick)+'"><b>'+esc(N.types[x.key].name)+'</b><span>'+esc(x.text)+'</span></button>').join('')+'</div>':'<p class="prompt">Make a few shared memories: say hello, explore an encounter, or grow together.</p>')+
+ (chosen?'<p class="watch-aid">'+esc(N.types[chosen.key].effect)+'</p>':'')+
+ (item?'<p class="muted">In the sky now: '+esc(N.types[item.key].name)+' · '+esc(item.name)+' · '+esc(item.weather)+'.</p>':'')+
+ rows([btn('seal-watch','Lift the lantern','class="bright" '+(chosen&&N.canSeal(s,c,chosen.key,week())?'':'disabled')),btn('leave-watch','Back to journal')]);
+ choices.forEach(x=>$('star-'+x.key).onclick=()=>{watchPick=x.key;render();});
+ $('seal-watch').onclick=revealWatch;$('leave-watch').onclick=()=>setMode('Journal');
+}
 function showGame(){
  const k=game;
  const labels=k.type==='balance'?['Port','Hold','Starboard']:k.type==='charge'?['Vent −2','Pump +3','Seal']:k.type==='timing'?['Catch']:k.type==='budget'?['1 bead','2 beads','4 beads']:k.type==='toggle'?['Flip 011','Flip 101','Flip 110']:words;
@@ -320,11 +409,12 @@ function newFieldRun(){
  if(s.mastered.length<12&&!s.cups.some(x=>x.gold))return;
  if(!endQueued){endQueued=true;render();return;}
  const old=s, n=blank();
- n.run=old.run+1;n.seed=old.seed+Math.max(1,old.visited.length)+3;n.forms=[...old.forms];n.legacy=old.legacy;n.sound=old.sound;
+ n.run=old.run+1;n.seed=old.seed+Math.max(1,old.visited.length)+3;n.forms=[...old.forms];n.relics=[...old.relics];n.nightSky=[...(old.nightSky??[])];n.legacy=old.legacy;n.sound=old.sound;
  n.summaries=[...old.summaries,{run:old.run,names:old.team.map(c=>choiceName(c)+' / '+species(c)),places:old.mastered.length,cups:old.cups.filter(c=>c.gold).length}];
  s=n;activeNode=0;m='Home';endQueued=false;put();say('Your previous crew is in the journal. A fresh weather seed rolls over Brackenwire.','evolve');
 }
 function setMode(k){
+ if(k!=='Journal')endQueued=false;
  if(!modeNames.includes(k)||(!s.team.length&&k!=='Home'))return;
  if(game&&k!==m){say('Finish or end the challenge before changing tabs.');return;}
  if(s.cup&&k!=='Cup'){say('Finish the active tournament or withdraw.');return;}
@@ -332,14 +422,25 @@ function setMode(k){
  m=k;if(m!=='Home')s.hatchTray=false;activeNode=s.loc;render();
 }
 function render(){
+ const old=document.activeElement, scope=old&&[P,$('team')].find(p=>p.contains(old)), id=old?.id;
+ renderView();
+ if(scope&&old&&!old.isConnected){
+   const replacement=id&&$(id);
+   if(replacement&&!replacement.disabled)replacement.focus({preventScroll:true});
+   else if(scope===P)P.focus({preventScroll:true});
+ }
+}
+function renderView(){
  const c=active(), forecast=wx()+' now · '+wx(s.day+1)+' next';
+ $('scene-legend').textContent=!c||s.hatchTray?'Egg watch · pick an origin to change the scene.':game?'Challenge in progress · the quick controls are below.':m==='Home'?'Nest camera · tap the scene or choose Say hello.':m==='Watch'?'Twilight camera · a real memory draws the constellation.':m==='Map'?'Trail camera · '+(s.pending?'Resolve the encounter to continue.':'Select a place to preview its conditions.'):'Crew camera · '+stateMood(c)+' · '+wx()+' outside.';
  $('screen-clock').textContent='W'+week()+' · M'+month()+' D'+date()+' · '+wx();
  $('screen-name').textContent=!c?'FIRST LIGHT':m==='Map'?places[activeNode][0].toUpperCase():m==='Cup'?'TIDE CUP':choiceName(c)+' · '+species(c);
+ $('greet').disabled=!c||m!=='Home'||!!game||!!s.cup||!!s.hatchTray;cv.classList.toggle('tappable',!$('greet').disabled);
  $('note').textContent=note;$('day').disabled=!c||!!game||!!s.cup;
  $('sound').textContent='Sound '+(s.sound?'on':'off');$('sound').setAttribute('aria-pressed',s.sound);
  $('save-text').textContent=saveOK?'Saves on this device. The in-game clock pauses when you leave. Reduced motion follows your device setting.':'Browser storage unavailable. Save lasts for this open tab.';
- for(const k of modeNames){$('tab-'+k).setAttribute('aria-pressed',k===m);$('tab-'+k).disabled=!c&&k!=='Home';}
- cv.setAttribute('aria-label',c?choiceName(c)+' in '+places[m==='Map'?activeNode:s.loc][0]+', '+wx()+(s.pending?', encounter waiting':''):'Animated '+eggs[s.preview][1]+' egg');
+ for(const k of modeNames){$('tab-'+k).setAttribute('aria-pressed',k===m||(m==='Watch'&&k==='Journal'));$('tab-'+k).disabled=!c&&k!=='Home';}
+ cv.setAttribute('aria-label',c?m==='Watch'?'Night Watch with '+choiceName(c):choiceName(c)+' in '+places[m==='Map'?activeNode:s.loc][0]+', '+wx()+(s.pending?', encounter waiting':''):'Animated '+eggs[s.preview][1]+' egg');
  $('team').innerHTML='<h2>Companion crew <span class="mood">'+s.team.length+'/3</span></h2>'+
   (s.team.length?'<div class="crew">'+s.team.map((p,i)=>btn('select-'+i,choiceName(p)+' · '+p.stage,'aria-pressed="'+(s.active===i)+'"')).join('')+'</div>':'<p class="muted">No partners yet.</p>')+
   '<p class="muted">'+esc(forecast)+(s.eggsUnlocked>s.team.length&&s.team.length?' · Egg unlocked':!c?' · First egg available':'')+'</p>'+
@@ -349,9 +450,11 @@ function render(){
  if($('show-eggs'))$('show-eggs').onclick=()=>{m='Home';s.hatchTray=true;s.preview=eggs.findIndex((_,i)=>!s.team.some(p=>p.family===i));render();};
  if(!c||s.hatchTray){P.innerHTML=eggPanel();bindEgg();return;}
  if(game){showGame();return;}
+ if(m==='Watch'){showWatch(c);return;}
  if(m==='Home'){
-  const f=eggs[c.family], att=stateMood(c);
+  const f=eggs[c.family], att=stateMood(c), bond=L.bondRank(c);
   P.innerHTML='<h2>'+esc(choiceName(c))+' · '+esc(att)+'</h2><p class="muted">'+esc(f[1]+' / '+elements(c).join(' + '))+' · '+esc(f[5])+'</p>'+
+   '<p class="bond-chip">'+esc(L.ranks[bond])+' · '+(c.bond?.points??0)+'/24 shared moments'+(bond>=2?' · Trail energy −2':'')+'</p>'+
    '<div class="metrics">'+[metric('Food',c.food),metric('Energy',c.energy),metric('Joy',c.joy),metric('Trust',c.trust),metric('Grudge',c.grudge),metric('Mess',c.mess+(c.age>=2?' · overdue':''))].join('')+'</div>'+
    rows([btn('care-Feed','Feed'),btn('care-Rest','Rest'),btn('care-Clean','Clean'),btn('care-Bond','Sit together'),btn('grow','Evolve','class="bright" '+(ready(c)?'':'disabled'))])+
    '<p class="muted">'+(c.stage<3?'Growth '+Math.min(c.xp,c.stage===1?5:7)+'/'+(c.stage===1?5:7)+' · '+talent[best(c)]+' influence.':esc(species(c))+' · fully grown.')+(c.stage===2?' Mood is steering toward '+(c.grudge>=32?'Nightbound':c.trust>=76&&c.joy>=62?'Harmonic':'Forged')+'.':'')+'</p>';
@@ -363,7 +466,7 @@ function render(){
    (w?'<div class="prompt"><h3>'+esc(events[w.i][0])+'</h3><p>'+esc(events[w.i][1])+'</p><p class="muted">Found in '+esc(w.weather)+' · '+esc(places[w.i>>1][0])+'</p></div>'+
    rows([btn('event-0',events[w.i][2]),btn('event-1',events[w.i][3])]):'<p class="prompt">'+esc(routeText(i))+'</p>'+
    rows([btn('travel','Set out','class="bright" '+(available(i)?'':'disabled')),btn('start-field',p[1],s.visited.includes(i)?'':'disabled')]))+
-   '<p class="muted">New routes open as you visit places. Deep routes need their element or three partners.</p>';
+   '<p class="muted">New routes open as you visit places. Up to two trail caches per day. Deep routes need their element or three partners.</p>';
   places.forEach((_,j)=>$('region-'+j).onclick=()=>{activeNode=j;render();});
   if(w){$('event-0').onclick=()=>respond(0);$('event-1').onclick=()=>respond(1);}
   else{$('travel').onclick=()=>expedition(i);$('start-field').onclick=()=>{s.loc=i;startGame('Map',i);};}
@@ -371,6 +474,8 @@ function render(){
   P.innerHTML='<h2>Ranger training</h2><div class="metrics">'+talent.map((k,i)=>metric(k,c.stats[i])).join('')+'</div>'+
     rows(drills.map((q,i)=>btn('drill-'+i,q[0],i<c.stage*2?'':'disabled')))+'<p class="muted">Two drills per stage; earlier drills get longer or less forgiving. '+(c.stage<3?'Next pair opens on evolution.':'All six drills unlocked.')+'</p>';
   drills.forEach((_,i)=>$('drill-'+i).onclick=()=>startGame('Lab',i));
+ }else if(m==='Satchel'){
+  showSatchel(c);
  }else if(m==='Board'){
   const q=weekData();
   P.innerHTML='<h2>Notice board · Week '+week()+'</h2><p class="muted">Fresh requests every seven in-game days. Pin work before claiming rewards.</p>'+
@@ -387,17 +492,22 @@ function render(){
   if(q){move.forEach((_,i)=>$('bout-'+i).onclick=()=>bout(i));$('withdraw').onclick=()=>{s.cups.push({m:q.month,gold:false,wins:q.done.filter(Boolean).length});s.cup=null;say('Withdrawn. The next Cup will accept a fresh entry.');};}
   else $('enter').onclick=enterCup;
  }else{
-  P.innerHTML='<h2>Field journal</h2><p class="muted">'+s.forms.length+'/78 possible forms recorded · '+s.events.length+'/24 events · '+s.visited.length+'/12 places.</p><div class="journal">'+
+  P.innerHTML='<h2>Field journal</h2>'+btn('night-watch','Visit the Night Watch','class="bright watch-entry"')+'<p class="muted">'+s.forms.length+'/78 possible forms recorded · '+s.events.length+'/24 events · '+s.visited.length+'/12 places.</p><div class="journal">'+
    (pairList().length?'<p>'+pairList().map(q=>esc(q[2]+': '+q[3])).join('<br>')+'</p>':'<p>Complementary elements on different partners create field team effects.</p>')+
    s.forms.map(k=>{const [family,stage,branch]=k.split(':').map(Number);return '<p>'+esc(species({family,stage,branch}))+'</p>';}).join('')+
+   '<h3>Shared moments</h3>'+((c.bond?.moments??[]).slice().reverse().map(x=>'<p>Day '+esc(x.day)+' · '+esc(x.text)+'</p>').join('')||'<p>Say hello or set out together to make the first memory.</p>')+
+   '<h3>Pack and relic ledger</h3>'+L.ensure(s).fieldLog.slice(-8).reverse().map(x=>'<p>'+esc(x)+'</p>').join('')+
+   (s.nightSky?.length?'<h3>Lights in the sky</h3>'+s.nightSky.slice(-6).reverse().map(x=>'<p>'+esc(x.name)+' · '+esc(N.types[x.key]?.name??'Remembered light')+' · Week '+esc(x.week)+'</p>').join(''):'')+
    c.mem.slice().reverse().map(t=>'<p class="muted">'+esc(choiceName(c)+': '+t)+'</p>').join('')+
    s.trace.slice().reverse().map(t=>'<p class="muted">'+esc(t)+'</p>').join('')+
    (s.legacy?'<p class="muted">Previous handheld partner: '+esc(s.legacy.name)+'. Visit the previous edition to continue that save.</p>':'')+
    s.summaries.map(k=>'<p class="muted">Expedition '+k.run+' · '+esc(k.names.join(', '))+' · '+k.places+'/12 mastered · '+k.cups+' Cups</p>').join('')+'</div>'+
    (s.mastered.length===12||s.cups.some(x=>x.gold)?'<p>'+btn('new-run',endQueued?'Confirm: archive crew and hatch anew':'Archive crew and start a new expedition')+'</p>':'');
+  if($('night-watch'))$('night-watch').onclick=openWatch;
   if($('new-run'))$('new-run').onclick=newFieldRun;
  }
 }
+$('greet').onclick=greet;cv.onclick=greet;
 for(const k of modeNames)$('tab-'+k).onclick=()=>setMode(k);
 $('day').onclick=next;$('back').onclick=()=>{if(game){game=null;say('Challenge ended.');}else if(s.hatchTray){s.hatchTray=false;render();}else setMode('Home');};
 $('sound').onclick=()=>{s.sound=!s.sound;ping(376);put();$('sound').textContent='Sound '+(s.sound?'on':'off');$('sound').setAttribute('aria-pressed',s.sound);};
@@ -405,15 +515,26 @@ document.addEventListener('keydown',e=>{if(!game||e.repeat||e.ctrlKey||e.metaKey
 function timerFrame(t){
  const c=active(), r=m==='Map'?(s.pending?s.pending.i>>1:activeNode):s.loc;
  const calm=reduced.matches, w=wx();
+ if(m==='Watch'&&c){
+  const record=watchRecord(c), u=calm?1:Math.max(0,Math.min(1,(t-watchReveal)/2000));
+  N.silhouette(ctx,{t,reduced:calm,record,progress:u,weather:record?.weather??w});
+  window.FieldLiving.perch(ctx,240,215,1.5,true);
+  window.FieldCreature.draw(ctx,{x:240,y:210,scale:c.stage===1?1.69:1.34,t:t/1000,egg:c.family,stage:c.stage,branch:c.branch,pose:u<1?'evolve':'idle',mood:'happy',reduced:calm});
+  requestAnimationFrame(timerFrame);return;
+ }
  window.FieldWorld?.draw(ctx,{region:r,t,weather:w,mode:m,reduced:calm,eventIndex:s.pending?.i??0,eventActive:!!s.pending&&m==='Map',weatherFx:true});
+ window.FieldLiving.room(ctx,{t,region:r,weather:w,mode:m,reduced:calm});
  const base=s.cup?108:s.team.length<=1?221:132,gap=s.cup?55:s.team.length===2?140:102;
- const p=performance.now()-actionAt<850?pose:'idle';
+ const age=t-actionAt,p=age<1150?pose:'idle';
  if(!c||s.hatchTray){
+  window.FieldLiving.perch(ctx,234,202,1.37,true);
   window.FieldCreature?.draw(ctx,{x:234,y:202,scale:1.56,t:t/1000,egg:s.preview,branch:0,stage:0,pose:'idle',mood:'neutral',reduced:calm});
  }else s.team.forEach((q,i)=>{
   const x=s.cup&&i===s.active?125:base+i*gap,y=s.cup&&i!==s.active?222:i===s.active?199:207;
+  window.FieldLiving.perch(ctx,x,y,i===s.active?1.42:1.05,i===s.active);
   const current=stateMood(q), tone=current==='Resentful'?'angry':current==='Wary'||current==='Low'?'wary':current==='Attached'?'happy':'neutral';
-  window.FieldCreature?.draw(ctx,{x,y,scale:i===s.active?(s.team.length===1?1.7:1.45):s.cup?.72:1.08,t:t/1000+i*.58,egg:q.family,branch:q.branch,stage:q.stage,pose:i===s.active?p:'idle',mood:tone,reduced:calm});
+  window.FieldCreature?.draw(ctx,{x,y,scale:i===s.active?(s.team.length===1?(m==='Home'?2.04:1.79):1.45):s.cup?.72:1.08,t:t/1000+i*.58,egg:q.family,branch:q.branch,stage:q.stage,pose:i===s.active?p:'idle',elapsed:i===s.active?age:1e4,mood:tone,reduced:calm});
+  if(i===s.active)window.FieldLiving.trail(ctx,{t,age,x,y,pose:p,family:q.family,region:r,reduced:calm});
   if(q.mess&&m==='Home'){ctx.fillStyle='#7e6b65';for(let j=0;j<q.mess;j++)ctx.fillRect(x+20+j*6,y-1,5,3+(((calm?0:Math.floor(t/400))+j)%2));}
  });
  if(s.cup){
@@ -425,6 +546,7 @@ function timerFrame(t){
  if(m==='Map'&&(s.pending||outcomeFX&&t-outcomeFX.t<1050)){
   const e=s.pending||outcomeFX;
   window.FieldEvents?.draw(ctx,{eventIndex:e.i,t,reduced:calm,weather:e.weather});
+  if(!s.pending&&outcomeFX)window.FieldLiving.trail(ctx,{t,age:t-outcomeFX.t,x:345,y:153,pose:'gift',family:c?.family??0,region:r,reduced:calm,choice:outcomeFX.choice});
  }
  if(m==='Map'&&crewFX&&t-crewFX.t<1700){
   const d=calm?480:t-crewFX.t, palette={'Circuit Choir':'#b9f2ff','Breakwater Pair':'#a0e0b8','Canopy Pact':'#e0f4a1','Split Signal':'#f791a1','Three Lights':'#ffe998'}, fc=palette[crewFX.id];
