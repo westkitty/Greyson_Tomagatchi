@@ -327,6 +327,7 @@
     g.translate(sway+Math.round(curious?(pose==="shy"?-4:5)*weight:0),
       bob-float+Math.round(joy?-11*weight+settle*2:content?-5*weight:pose==='clean'?-4*weight:0));
     if(j>0&&stretch)g.scale(1-stretch*.68,1+stretch);
+    if(j>0&&!reduced&&!sleep&&pose==='idle'){const breath=.014*Math.sin(loop*.51+k);g.scale(1-breath*.6,1+breath);}
     if(j>0&&curious&&!reduced)g.rotate((pose==="shy"?-.10:.08)*weight);
     if(sleep&&j>0){g.scale(1,.70);}
     if(j===0)egg(t,p,state,k);else {growth(k,t,p,j);silhouettes[k](t,p,state);}
@@ -336,6 +337,8 @@
     }
     FX(t,p,state,b,j,k);g.restore();
     ctx.save();ctx.imageSmoothingEnabled=false;
+    ctx.shadowColor=['#ffe0ac65','#ead9ff77','#99fff47a','#d7ffa965','#ffcfac60','#a5e7ff6b'][k];
+    ctx.shadowBlur=opt.reduced?1:2.5;
     ctx.drawImage(sheet,ri(targetX-72*z),ri(targetY-84*z),ri(144*z),ri(106*z));ctx.restore();
   }
   window.FieldCreature=Object.freeze({draw,names:Object.freeze(names),branchNames:Object.freeze(names2)});

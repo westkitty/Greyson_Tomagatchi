@@ -1,8 +1,8 @@
-# Lantern Pocket: Night Watch
+# Lantern Pocket: Night Watch · Brackenwire Atelier
 
 **[Play Night Watch on GitHub Pages](https://westkitty.github.io/Greyson_Tomagatchi/)**
 
-Raise a companion in Brackenwire. In the Journal, visit the Night Watch and turn something you did together into a constellation.
+Raise a companion in the re-illustrated Brackenwire habitats. In the Journal, visit the Night Watch and turn something you did together into a constellation.
 
 - [Download the single-file Night Watch build](game/Lantern-Pocket-Night-Watch.html) using GitHub’s **Download raw file** button, then open it in Brave. No ZIP or internet is required after download.
 - [Editable game and testing instructions](game/README.md).

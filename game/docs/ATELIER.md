@@ -1,0 +1,3 @@
+# Brackenwire Atelier · production pass
+Night Watch publishes at f9999e4. This edition changes only presentation: no new progression economy, save keys, controls, encounters, or challenge timing. Keep every portrait lineage and existing terrain identity. Major contrast: each location should look like framed pixel concept art with a recognizable landmark and a depth hierarchy, not like the same colored backdrop.
+Use original procedural artwork, bounded cached terrain plates, weather accents, visible companion lighting, idle detail, and an art-directed Tide Cup and Night Watch. Verify every landscape in the real Canvas runtime, test reduced motion and tactile mobile controls, reuse existing gameplay matrix, and publish a byte-verified local build only.

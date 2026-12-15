@@ -1,0 +1,18 @@
+:root{--atelier-ink:#111c28;--atelier-line:#766c5d;--atelier-frost:#c6ded8;--atelier-brass:#f8c995;--atelier-flare:#ffd48f;--fg:#fff4df;--muted:#d0c8ba}
+body{background:radial-gradient(ellipse at 53% -20%,#3d536b69 0,transparent 58%),repeating-linear-gradient(137deg,#c0af8c06 0 1px,transparent 1px 7px),#111820;color:var(--fg)}
+.shell{position:relative;border-radius:28px 28px 45px 45px;border-color:#98836d;background:linear-gradient(150deg,#42545b 0,#293943 36%,#252d39 63%,#332c36 100%);box-shadow:inset 0 0 0 3px #c9b39433,inset 0 0 0 5px #15232c6e,0 7px #181b24,0 27px 66px #080e16cc}
+.machine{padding:7px 12px 13px}.machine h1{color:#fff1d2;text-shadow:0 2px #162733,0 5px 30px #ffd0843d}.kicker{color:#d0e6dc;letter-spacing:.19em}
+.edition{color:#ffdaa4;background:#222b35;border:1px solid #9d896f;border-radius:20px;padding:7px 10px}.machine .signal{width:7px;height:7px}
+.bezel{border:1px solid #bf996c;background:#161b27;box-shadow:inset 0 0 0 3px #3e4151,inset 0 0 0 4px #181d27,0 8px 20px #10172395;padding:9px}
+.bezel canvas{border:1px solid #879aa655;border-radius:9px}.status{color:#d8eadf;letter-spacing:.015em}
+.scene-legend{color:#c6dad4;font-size:11px}
+.focus-panel{border-color:#827568;background:linear-gradient(135deg,#283641,#20262d 75%);box-shadow:inset 0 0 0 1px #e5c9a212,0 4px 11px #0e131a37}
+.focus-panel h2{font:600 20px/1.2 Georgia,serif;color:#ffe9c3;margin-bottom:7px}.focus-panel h3{color:#ffddb0}
+.prompt{background:#34424f;border-color:#f8bb79}.metrics span,.quest,.satchel-row{background:#222d37;border-color:#70665f}
+button{background:linear-gradient(180deg,#405364,#2a3846 88%);border-color:#93a6a9;border-bottom-color:#151f2b;color:#fff2d9;border-radius:8px}
+button[aria-pressed=true],button.bright{background:linear-gradient(#ffe3ae,#edaf76);border-color:#ffe3b1 #bd8a5d #825237;color:#201822}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffe5af;outline-offset:2px}
+.bond-chip,.relic-chip{color:#ffdab0;background:#45434d;border-color:#b19572}.watch-moments button span{color:inherit}.watch-aid{background:#384b57}
+.hardware button:nth-child(n){background:linear-gradient(#465267,#303848);border-color:#9d8b7f;color:#ffe7ba}.greet{background:#152638ee;color:#ffdb9b;border-color:#ceb58e}.note{color:#ffdfa9}
+button:disabled{color:#efd5ad}.bright:disabled{color:#23151c}
+@media(max-width:740px){.machine{padding:5px 3px 9px}.edition{padding:5px 8px;font-size:8px}.kicker{font-size:8px;letter-spacing:.095em}.shell{border-radius:22px 22px 32px 32px}.bezel{padding:7px}.greet{right:11px}.focus-panel h2{font-size:19px}.note{min-height:2.2em}}

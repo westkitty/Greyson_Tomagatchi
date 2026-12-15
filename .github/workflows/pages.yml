@@ -39,7 +39,7 @@ jobs:
           import hashlib, json, os
           from pathlib import Path
           out = Path("dist-pages")
-          proof = {"commit": os.environ["GITHUB_SHA"], "edition": "Night Watch", "sha256": hashlib.sha256((out / "index.html").read_bytes()).hexdigest()}
+          proof = {"commit": os.environ["GITHUB_SHA"], "edition": "Night Watch / Brackenwire Atelier", "sha256": hashlib.sha256((out / "index.html").read_bytes()).hexdigest()}
           (out / "version.json").write_text(json.dumps(proof, sort_keys=True) + "\n")
           PYCODE
       - uses: actions/upload-pages-artifact@v3

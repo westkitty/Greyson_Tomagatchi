@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), P=$('panel'), cv=$('field'), ctx=cv.getContext('2d'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const SK='lantern-expedition-v3', modeNames=['Home','Map','Lab','Board','Cup','Journal','Satchel'],L=window.FieldLedger,N=window.FieldNight;
+const SK='lantern-expedition-v3', modeNames=['Home','Map','Lab','Board','Cup','Journal','Satchel'],L=window.FieldLedger,N=window.FieldNight,A=window.FieldAtelier;
 const eggs=[
  ['Bristle','Cloud lynx','Static','Wind','Bold','Hates being carried. Will confront a thunderhead for you.','Bristlekit','Arc Prowler','Stormmane','Flashgorge','Skybreaker'],
  ['Veil','Copper moth','Light','Static','Shy','Hides behind its own wings, then makes an entrance anyway.','Veilgrub','Signal Silker','Dawnloom','Coilmoth','Halo Atlas'],
@@ -512,36 +512,37 @@ for(const k of modeNames)$('tab-'+k).onclick=()=>setMode(k);
 $('day').onclick=next;$('back').onclick=()=>{if(game){game=null;say('Challenge ended.');}else if(s.hatchTray){s.hatchTray=false;render();}else setMode('Home');};
 $('sound').onclick=()=>{s.sound=!s.sound;ping(376);put();$('sound').textContent='Sound '+(s.sound?'on':'off');$('sound').setAttribute('aria-pressed',s.sound);};
 document.addEventListener('keydown',e=>{if(!game||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;const index=['ArrowLeft','ArrowUp','ArrowRight'].indexOf(e.key);if(index>=0){e.preventDefault();inGame(game.type==='timing'?0:index);}else if(e.key==='Escape'){game=null;say('Challenge ended.');}});
+const deliberateLite=(navigator.hardwareConcurrency??4)<=4;
 function timerFrame(t){
  const c=active(), r=m==='Map'?(s.pending?s.pending.i>>1:activeNode):s.loc;
  const calm=reduced.matches, w=wx();
  if(m==='Watch'&&c){
   const record=watchRecord(c), u=calm?1:Math.max(0,Math.min(1,(t-watchReveal)/2000));
   N.silhouette(ctx,{t,reduced:calm,record,progress:u,weather:record?.weather??w});
-  window.FieldLiving.perch(ctx,240,215,1.5,true);
+  A.folio(ctx,{t,reduced:calm,color:N.types[record?.key]?.color??'#e4bb8b'});
+  A.stage(ctx,240,211,1.44,true,c.family,'Watch',w);
   window.FieldCreature.draw(ctx,{x:240,y:210,scale:c.stage===1?1.69:1.34,t:t/1000,egg:c.family,stage:c.stage,branch:c.branch,pose:u<1?'evolve':'idle',mood:'happy',reduced:calm});
   requestAnimationFrame(timerFrame);return;
  }
- window.FieldWorld?.draw(ctx,{region:r,t,weather:w,mode:m,reduced:calm,eventIndex:s.pending?.i??0,eventActive:!!s.pending&&m==='Map',weatherFx:true});
- window.FieldLiving.room(ctx,{t,region:r,weather:w,mode:m,reduced:calm});
+ A.draw(ctx,{region:r,t,weather:w,mode:m,reduced:calm,lite:deliberateLite});
  const base=s.cup?108:s.team.length<=1?221:132,gap=s.cup?55:s.team.length===2?140:102;
  const age=t-actionAt,p=age<1150?pose:'idle';
  if(!c||s.hatchTray){
-  window.FieldLiving.perch(ctx,234,202,1.37,true);
+  A.stage(ctx,234,202,1.37,true,s.preview,m,w);
   window.FieldCreature?.draw(ctx,{x:234,y:202,scale:1.56,t:t/1000,egg:s.preview,branch:0,stage:0,pose:'idle',mood:'neutral',reduced:calm});
  }else s.team.forEach((q,i)=>{
   const x=s.cup&&i===s.active?125:base+i*gap,y=s.cup&&i!==s.active?222:i===s.active?199:207;
-  window.FieldLiving.perch(ctx,x,y,i===s.active?1.42:1.05,i===s.active);
+  A.stage(ctx,x,y,i===s.active?1.42:1.02,i===s.active,q.family,m,w);
   const current=stateMood(q), tone=current==='Resentful'?'angry':current==='Wary'||current==='Low'?'wary':current==='Attached'?'happy':'neutral';
-  window.FieldCreature?.draw(ctx,{x,y,scale:i===s.active?(s.team.length===1?(m==='Home'?2.04:1.79):1.45):s.cup?.72:1.08,t:t/1000+i*.58,egg:q.family,branch:q.branch,stage:q.stage,pose:i===s.active?p:'idle',elapsed:i===s.active?age:1e4,mood:tone,reduced:calm});
+  window.FieldCreature?.draw(ctx,{x,y,scale:i===s.active?(s.team.length===1?(m==='Home'?2.36:1.90):1.45):s.cup?.72:1.08,t:t/1000+i*.58,egg:q.family,branch:q.branch,stage:q.stage,pose:i===s.active?p:'idle',elapsed:i===s.active?age:1e4,mood:tone,reduced:calm});
   if(i===s.active)window.FieldLiving.trail(ctx,{t,age,x,y,pose:p,family:q.family,region:r,reduced:calm});
   if(q.mess&&m==='Home'){ctx.fillStyle='#7e6b65';for(let j=0;j<q.mess;j++)ctx.fillRect(x+20+j*6,y-1,5,3+(((calm?0:Math.floor(t/400))+j)%2));}
  });
  if(s.cup){
-  const q=s.cup, rival=[3,4,5][q.stage], impact=performance.now()-actionAt<650;
+  const q=s.cup, rival=[3,4,5][q.stage];A.stage(ctx,345,196,1.30,true,rival,'Cup',w);const impact=performance.now()-actionAt<650;
   ctx.save();ctx.translate(690,0);ctx.scale(-1,1);
   window.FieldCreature?.draw(ctx,{x:345,y:196,scale:1.63,t:t/1000+.5,egg:rival,branch:q.stage*3+q.month%3,stage:Math.min(3,q.stage+2),pose:impact?(p==='attack'?'hurt':p==='guard'?'attack':'idle'):'idle',mood:'angry',reduced:calm});ctx.restore();
-  ctx.fillStyle='#e3ecd5';ctx.font='bold 12px monospace';ctx.fillText('BOUT '+(q.stage+1)+'   '+q.p+'–'+q.e,197,34);
+  ctx.fillStyle='#15162be8';ctx.fillRect(175,16,130,29);ctx.strokeStyle='#f4bd81';ctx.strokeRect(175.5,16.5,129,28);ctx.fillStyle='#fff0d6';ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText('BOUT '+(q.stage+1)+'   '+q.p+'–'+q.e,240,34);ctx.textAlign='start';
  }
  if(m==='Map'&&(s.pending||outcomeFX&&t-outcomeFX.t<1050)){
   const e=s.pending||outcomeFX;
